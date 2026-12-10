@@ -1,0 +1,23 @@
+DIA 1 — SISTEMA LENTO? NÃO COMPRE NADA AINDA
+Short 60 s — Oferta: Diagnóstico de Lentidão — Palavra-chave: DIAGNÓSTICO
+
+[0-3 s]
+Seu sistema está lento e a primeira ideia é comprar uma máquina nova? Calma.
+
+[3-15 s]
+Quando alguém chega ao médico com febre, ele não opera: pede um exame. No banco de dados é igual.
+
+[15-35 s]
+Existe um relatório, o AWR, que funciona como um exame de sangue: mostra onde o banco perde tempo. Esperando o disco? Esperando outra tarefa? Ou uma conta refeita sem necessidade?
+
+[35-39 s]
+Em poucas horas eu sei onde está o problema.
+
+[39-50 s]
+E em muitos casos, não é a máquina. Comprar hardware é gastar dinheiro sem resolver nada.
+
+[50-60 s]
+Se o seu sistema está lento, me manda no DM a palavra DIAGNÓSTICO.
+
+---
+COMO FALAR: calmo, olhar na lente. Pausa de 1 segundo depois de "Calma.". Sorriso leve só na última frase.

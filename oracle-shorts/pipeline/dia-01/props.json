@@ -1,0 +1,128 @@
+{
+  "cenas": [
+    {
+      "fim": 4.96,
+      "inicio": 0,
+      "narracao": "Seu sistema está lento e aí você se desespera, acha que é a máquina",
+      "texto_tela": "SISTEMA LENTO?|NÃO COMPRE NADA AINDA",
+      "tipo": "foto",
+      "visual": "lento"
+    },
+    {
+      "fim": 7.01,
+      "inicio": 4.96,
+      "narracao": "e resolve comprar uma máquina nova.",
+      "tipo": "foto",
+      "visual": "maquina"
+    },
+    {
+      "fim": 8.14,
+      "inicio": 7.01,
+      "narracao": "Calma,",
+      "tipo": "fala"
+    },
+    {
+      "fim": 12.65,
+      "inicio": 8.14,
+      "narracao": "quando alguém chega no médico com febre, dor de cabeça, resfriado,",
+      "tipo": "foto",
+      "visual": "medico"
+    },
+    {
+      "fim": 16.28,
+      "inicio": 12.65,
+      "narracao": "ele não sai operando a pessoa, coloca a pessoa numa máquina e já sai cortando.",
+      "texto_tela": "JÁ SAI OPERANDO?",
+      "tipo": "foto",
+      "visual": "medico"
+    },
+    {
+      "fim": 19.67,
+      "inicio": 16.28,
+      "narracao": "O banco de dados é igual, a gente tem que pedir um diagnóstico,",
+      "tipo": "fala"
+    },
+    {
+      "fim": 24.18,
+      "inicio": 19.67,
+      "linhas": [
+        "SQL> @?/rdbms/admin/awrrpt.sql",
+        "Top 5 Timed Foreground Events",
+        "log file sync ........ 41%"
+      ],
+      "narracao": "então tem que fazer um relatório, um exame. Esse relatório se chama AWR.",
+      "texto_tela": "LABORATÓRIO · dados fictícios",
+      "tipo": "tela_real"
+    },
+    {
+      "fim": 27.5,
+      "inicio": 24.18,
+      "narracao": "Ele funciona como se fosse um exame de sangue,",
+      "tipo": "painel",
+      "visual": "awr"
+    },
+    {
+      "fim": 33.7,
+      "inicio": 27.5,
+      "narracao": "onde a gente tem uma visão do banco de dados e a gente consegue ter um diagnóstico.",
+      "tipo": "painel",
+      "visual": "awr-grafico"
+    },
+    {
+      "fim": 43.45,
+      "inicio": 33.7,
+      "narracao": "O que está mais, o que está parado em disco, se tem alguma query sendo reexecutada, se tem algum problema com hardware, se tem algum problema com CPU,",
+      "tipo": "painel",
+      "visual": "awr-eventos"
+    },
+    {
+      "fim": 45.9,
+      "inicio": 43.45,
+      "narracao": "se tem algum índice que está faltando.",
+      "tipo": "painel",
+      "visual": "indice"
+    },
+    {
+      "fim": 53.29,
+      "inicio": 45.9,
+      "narracao": "E aí a gente consegue ter um diagnóstico geral e em poucas horas a gente já consegue descobrir o problema.",
+      "tipo": "painel",
+      "visual": "insights"
+    },
+    {
+      "fim": 58.28,
+      "inicio": 53.29,
+      "narracao": "E na grande maioria dos casos, sei lá, em 90%, o problema nunca é hardware.",
+      "tipo": "painel",
+      "visual": "antes-depois"
+    },
+    {
+      "fim": 66.87,
+      "inicio": 58.28,
+      "narracao": "Geralmente é alguma aplicação, falta de índice ou uma configuração de CPU de memória ou direto no sistema operacional, algum ajuste.",
+      "tipo": "painel",
+      "visual": "parametros"
+    },
+    {
+      "fim": 70.24,
+      "inicio": 66.87,
+      "narracao": "Então, se o seu sistema está lento e você está sofrendo,",
+      "tipo": "fala"
+    },
+    {
+      "fim": 75.18,
+      "inicio": 70.24,
+      "narracao": "me manda aqui na DM a palavra diagnóstico, que eu vou te ajudar.",
+      "tipo": "apresentador"
+    }
+  ],
+  "dia": 1,
+  "gancho": "Seu sistema está lento, e a primeira coisa que você pensa é em trocar de máquina.",
+  "legenda_linkedin": "Seu sistema está lento e a primeira ideia é comprar uma máquina nova? Calma. O relatório AWR mostra onde o banco perde tempo — e em muitos casos, não é a máquina. Comprar hardware sem diagnosticar é gastar dinheiro sem resolver nada. Me chama no DM com a palavra DIAGNÓSTICO. #Oracle #Performance",
+  "observacoes_de_entrega": "Take 4, camisa, gravado deitado. Arquivo portrait 480x640 sem metadado de rotação, Alexandre em pé no quadro — sem transpor. Calmo, olhar na lente. Pausa depois de 'Calma.'. Sorriso leve só na última frase.",
+  "oferta": "Diagnóstico de Lentidão (Performance Assessment)",
+  "palavra_chave": "DIAGNÓSTICO",
+  "roteiro_falado": "Seu sistema está lento e aí você se desespera, acha que é a máquina e resolve comprar uma máquina nova. Calma, quando alguém chega no médico com febre, dor de cabeça, resfriado, ele não sai operando a pessoa, coloca a pessoa numa máquina e já sai cortando. O banco de dados é igual, a gente tem que pedir um diagnóstico, então tem que fazer um relatório, um exame. Esse relatório se chama AWR. Ele funciona como se fosse um exame de sangue, onde a gente tem uma visão do banco de dados e a gente consegue ter um diagnóstico. O que está mais, o que está parado em disco, se tem alguma query sendo reexecutada, se tem algum problema com hardware, se tem algum problema com CPU, se tem algum índice que está faltando. E aí a gente consegue ter um diagnóstico geral e em poucas horas a gente já consegue descobrir o problema. E na grande maioria dos casos, sei lá, em 90%, o problema nunca é hardware. Geralmente é alguma aplicação, falta de índice ou uma configuração de CPU de memória ou direto no sistema operacional, algum ajuste. Então, se o seu sistema está lento e você está sofrendo, me manda aqui na DM a palavra diagnóstico, que eu vou te ajudar.",
+  "titulo": "Sistema lento? Não comece comprando máquina",
+  "videoSrc": "dia-01.mp4"
+}

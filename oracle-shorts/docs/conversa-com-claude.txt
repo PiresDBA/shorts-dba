@@ -1,0 +1,1031 @@
+ou conferir na documentação oficial do Claude Code como funcionam skills e subagentes hoje, para não te passar estrutura desatualizada.
+
+Fiz o script, o setup_oracle_studio.py, que cria a pasta Oracle inteira. Recomendo 2 agentes mais scripts, não 3 agentes.
+
+Por que não 3 agentes: ler a planilha é uma tarefa mecânica. Um script faz isso de graça e sem errar, então o "agente leitor" vira o ler_planilha.py. Agente só vale onde precisa de julgamento:
+
+Roteirista: transforma a linha da planilha no short final, em linguagem de gestor, com as cenas.
+Revisor: tenta reprovar o short. Fica separado do roteirista de propósito, porque quem escreve não avalia bem o próprio texto. Ele aplica o "teste da padaria", checa se a técnica está simplificada demais e se algum caso pode identificar um cliente.
+Validador (script, não agente): confere o que é mecânico, como 80 a 115 palavras, nomes de clientes proibidos, uma só palavra-chave de CTA e cenas cobrindo de 0 a 60s.
+
+Sobre as planilhas: a sua original é o banco de assuntos e a minha é o plano de produção. O script lê as duas. Para um assunto do banco antigo, o roteirista converte o texto técnico para linguagem de gestor.
+
+Skills: crie só uma sua, a oracle-short, que o script já gera com o processo e as suas regras. Das oficiais, instale as do Remotion, que você já tem. Dentro da pasta remotion/, rode npx remotion skills add e use /remotion-best-practices (que engloba as outras), /remotion-render, /remotion-studio (preview) e /remotion-captions (legendas). Não instale skills "por garantia": cada uma ocupa contexto.
+
+Como rodar:
+
+python setup_oracle_studio.py
+Copie as duas planilhas para Oracle/planilha/ e rode pip install openpyxl.
+Abra o Claude Code dentro da pasta (claude). Se a pasta .claude/agents foi criada com ele já aberto, reinicie.
+Peça "produza o short do dia 3", ou "produza o short do dia 4 usando o banco de assuntos".
+
+Como ver os agentes trabalhando:
+
+Rode python -m http.server 8765 na pasta Oracle e abra http://localhost:8765/dashboard/. É um painel com 6 colunas (planilha, roteirista, validador, revisor, aprovado, render). O card do dia anda sozinho e pisca em âmbar enquanto trabalha.
+No próprio Claude Code, cada delegação aparece como uma linha com o nome do agente.
+O /remotion-studio mostra o vídeo em preview.
+
+O que testei e o que não testei. Testei o leitor das duas planilhas, o validador (reprova nome de cliente, ex-empregador, CTA duplo e cena fora de 60s) e o registro de status. Não testei os dois agentes dentro do seu Claude Code, nem abri o painel num navegador. Ajuste o que aparecer na primeira rodada.
+
+(docling) (base) PS E:\Oracle_shorts_dba> python setup_oracle_studio.py
+criado: CLAUDE.md
+criado: .claude/agents/roteirista.md
+criado: .claude/agents/revisor.md
+criado: .claude/skills/oracle-short/SKILL.md
+criado: .claude/skills/oracle-short/regras.md
+criado: scripts/status.py
+criado: scripts/ler_planilha.py
+criado: scripts/validar_regras.py
+criado: dashboard/index.html
+criado: README.md
+
+Pronto em: E:\Oracle_shorts_dba\Oracle
+Próximo passo: copie as 2 planilhas para E:\Oracle_shorts_dba\Oracle\planilha e leia README.md
+(docling) (base) PS E:\Oracle_shorts_dba> dir
+
+
+    Diretório: E:\Oracle_shorts_dba
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        09/12/2026     20:22                Oracle
+-a----        09/12/2026     19:44          44878 calendario-30-dias-oracle.xlsx
+-a----        09/12/2026     20:05          30037 plano-conteudo-oracle-4-semanas.xlsx
+-a----        09/12/2026     20:18          26147 setup_oracle_studio.py
+
+
+(docling) (base) PS E:\Oracle_shorts_dba> cp *.xls E:\Oracle_shorts_dba\Oracle\planilha
+(docling) (base) PS E:\Oracle_shorts_dba> cd .\Oracle\
+(docling) (base) PS E:\Oracle_shorts_dba\Oracle> dir
+
+
+    Diretório: E:\Oracle_shorts_dba\Oracle
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        09/12/2026     20:22                .claude
+d-----        09/12/2026     20:22                dashboard
+d-----        09/12/2026     20:22                gravacoes
+d-----        09/12/2026     20:22                pipeline
+d-----        09/12/2026     20:22                planilha
+d-----        09/12/2026     20:22                remotion
+d-----        09/12/2026     20:22                saida
+d-----        09/12/2026     20:22                scripts
+-a----        09/12/2026     20:22           1880 CLAUDE.md
+-a----        09/12/2026     20:22            442 README.md
+
+
+(docling) (base) PS E:\Oracle_shorts_dba\Oracle> cd .\planilha\
+(docling) (base) PS E:\Oracle_shorts_dba\Oracle\planilha> dir
+(docling) (base) PS E:\Oracle_shorts_dba\Oracle\planilha> cd ..
+(docling) (base) PS E:\Oracle_shorts_dba\Oracle>
+
+
+
+O que ainda falta: o script não renderiza vídeo. O pipeline termina num short aprovado, com teleprompter, cenas e tempos. Você grava o rosto e salva em gravacoes/dia-03.mp4. Falta construir no Remotion as 6 cenas reutilizáveis: padaria, paraquedas, duas lojas, relógio, avião e torneira. Quer que eu escreva essas cenas agora?
+
+
+
+mkdir -p /home/claude/oracle-remotion/src/{scenes,layers} && cd /home/claude/oracle-remotion && npm init -y >/dev/null 2>&1 && npm install --save-exact remotion @remotion/cli react@18 react-dom@18 >/tmp/npm1.log 2>&1; npm install --save-dev typescript @types/react@18 >/tmp/npm2.log 2>&1; tail -3 /tmp/npm1.log /tmp/npm2.log; node -e "const p=require('./package.json');console.log(p.dependencies,p.devDependencies)"
+Saída
+
+{
+  '@remotion/cli': '4.0.549',
+  react: '18.3.1',
+  'react-dom': '18.3.1',
+  remotion: '4.0.549'
+} { '@types/react': '^18.3.32', typescript: '^7.0.2' }
+
+
+cd /home/claude/oracle-remotion && npm install --save-dev --save-exact typescript@5.6.3 >/dev/null 2>&1; cat > tsconfig.json <<'EOF'
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": ["src"]
+}
+EOF
+cat > src/types.ts <<'EOF'
+export type TipoCena = 'overframe' | '3js' | 'hyperframe' | 'tela_real' | 'apresentador';
+
+export type Cena3D =
+  | 'padaria'
+  | 'paraquedas'
+  | 'duas-lojas'
+  | 'relogio'
+  | 'aviao'
+  | 'torneira'
+  | 'carro'
+  | 'gaveta'
+  | 'linha-do-tempo';
+
+export type Destaque = { valor: string; rotulo?: string };
+
+export type Cena = {
+  inicio: number;
+  fim: number;
+  tipo: TipoCena;
+  texto_tela?: string;
+  visual?: string;
+  narracao?: string;
+  cena_3js?: Cena3D;
+  chips?: string[];
+  destaques?: Destaque[];
+  linhas?: string[];
+};
+
+export type ShortProps = {
+  dia?: number;
+  titulo: string;
+  palavra_chave: string;
+  gancho?: string;
+  roteiro_falado?: string;
+  cenas: Cena[];
+  videoSrc?: string;
+};
+
+export type SceneProps = { dur: number };
+EOF
+cat > src/theme.ts <<'EOF'
+export const C = {
+  bg1: '#0B1220',
+  bg2: '#16213E',
+  panel: '#1E2A4A',
+  amber: '#F59E0B',
+  green: '#22C55E',
+  red: '#EF4444',
+  white: '#F8FAFC',
+  mut: '#94A3B8',
+  blue: '#38BDF8',
+  skin: '#FBBF24',
+};
+export const FONT = 'Inter, Arial, Helvetica, sans-serif';
+EOF
+cat > src/lib.tsx <<'EOF'
+import React from 'react';
+import {interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
+import {C, FONT} from './theme';
+
+export const clampOpts = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+
+/** Progresso 0..1 dentro da cena (dur em segundos). */
+export const useP = (dur: number): number => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  return Math.min(1, Math.max(0, frame / (Math.max(0.5, dur) * fps)));
+};
+
+/** Rampa 0..1 entre a e b (valores de p). */
+export const ramp = (p: number, a: number, b: number): number => interpolate(p, [a, b], [0, 1], clampOpts);
+
+/** Área das cenas: 1080 x 1300, acima do card do apresentador. */
+export const SceneSvg: React.FC<{children: React.ReactNode}> = ({children}) => (
+  <svg viewBox="0 0 1080 1300" style={{position: 'absolute', left: 0, top: 100, width: 1080, height: 1300}}>
+    {children}
+  </svg>
+);
+
+export const Label: React.FC<{
+  x: number;
+  y: number;
+  text: string;
+  size?: number;
+  fill?: string;
+  anchor?: 'start' | 'middle' | 'end';
+  opacity?: number;
+  weight?: number;
+}> = ({x, y, text, size = 44, fill = C.white, anchor = 'middle', opacity = 1, weight = 800}) => (
+  <text
+    x={x}
+    y={y}
+    fontSize={size}
+    fontWeight={weight}
+    fill={fill}
+    textAnchor={anchor}
+    opacity={opacity}
+    style={{fontFamily: FONT}}
+  >
+    {text}
+  </text>
+);
+EOF
+echo ok
+Saída
+
+ok
+
+bash
+
+cd /home/claude/oracle-remotion/src/scenes && cat > Padaria.tsx <<'EOF'
+import React from 'react';
+import {C} from '../theme';
+import {Label, SceneSvg, ramp, useP} from '../lib';
+import type {SceneProps} from '../types';
+
+/** Fila de padaria: três pedidos gigantes travam todo mundo; depois a fila anda. */
+export const Padaria: React.FC<SceneProps> = ({dur}) => {
+  const p = useP(dur);
+  const shrink = ramp(p, 0.55, 0.78);
+  const advance = ramp(p, 0.62, 0.92) * 130;
+  const big = [1, 2, 4];
+  return (
+    <SceneSvg>
+      <rect x={60} y={770} width={320} height={120} rx={22} fill={C.panel} />
+      <rect x={100} y={700} width={110} height={74} rx={10} fill={C.blue} />
+      <Label x={220} y={850} text="CAIXA" size={44} />
+      {[0, 1, 2, 3, 4].map((i) => {
+        const x = 520 + i * 130 - advance;
+        const o = ramp(p, i * 0.07, i * 0.07 + 0.06);
+        const isBig = big.includes(i);
+        return (
+          <g key={i} opacity={o}>
+            <circle cx={x} cy={700} r={40} fill={C.skin} />
+            <rect x={x - 42} y={748} width={84} height={150} rx={32} fill={isBig ? C.amber : C.mut} />
+            {isBig && (
+              <g transform={`translate(${x - 55} 520) scale(${1 - shrink * 0.75})`} style={{transformOrigin: 'center'}}>
+                <rect width={130} height={120} rx={16} fill={C.white} />
+                {[24, 52, 80].map((y) => (
+                  <rect key={y} x={16} y={y} width={98} height={12} rx={6} fill={C.amber} />
+                ))}
+              </g>
+            )}
+          </g>
+        );
+      })}
+      <Label x={700} y={1010} text={p < 0.6 ? 'FILA PARADA' : 'FILA ANDANDO'} size={52} fill={p < 0.6 ? C.red : C.green} />
+    </SceneSvg>
+  );
+};
+EOF
+cat > Paraquedas.tsx <<'EOF'
+import React from 'react';
+import {C} from '../theme';
+import {Label, SceneSvg, ramp, useP} from '../lib';
+import type {SceneProps} from '../types';
+
+/** Mochila com selo "concluído"; puxa a cordinha e nada abre. */
+export const Paraquedas: React.FC<SceneProps> = ({dur}) => {
+  const p = useP(dur);
+  const pop = ramp(p, 0.05, 0.18);
+  const pull = ramp(p, 0.3, 0.6);
+  const q = ramp(p, 0.6, 0.8);
+  const hx = 540 + pull * 360;
+  const hy = 900 + pull * 90;
+  return (
+    <SceneSvg>
+      <rect x={340} y={380} width={400} height={520} rx={60} fill={C.panel} stroke={C.mut} strokeWidth={6} />
+      <rect x={400} y={320} width={50} height={120} rx={20} fill={C.mut} />
+      <rect x={630} y={320} width={50} height={120} rx={20} fill={C.mut} />
+      <g transform={`translate(540 540) scale(${pop})`}>
+        <circle r={86} fill={C.green} />
+        <path d="M-40 4 L-10 36 L44 -30" stroke={C.white} strokeWidth={18} fill="none" strokeLinecap="round" />
+      </g>
+      <Label x={540} y={700} text="CONCLUÍDO" size={46} opacity={pop} />
+      <line x1={540} y1={900} x2={hx} y2={hy} stroke={C.amber} strokeWidth={9} strokeLinecap="round" />
+      <circle cx={hx} cy={hy} r={34} fill={C.skin} />
+      <Label x={540} y={1130} text="?" size={190} fill={C.amber} opacity={q * (0.7 + 0.3 * Math.sin(p * 40))} />
+      <Label x={540} y={1240} text="NÃO ABRE" size={60} fill={C.red} opacity={q} />
+    </SceneSvg>
+  );
+};
+EOF
+cat > DuasLojas.tsx <<'EOF'
+import React from 'react';
+import {C} from '../theme';
+import {Label, SceneSvg, ramp, useP} from '../lib';
+import type {SceneProps} from '../types';
+
+const Loja: React.FC<{x: number; apagado: number; nome: string}> = ({x, apagado, nome}) => (
+  <g>
+    <rect x={x} y={470} width={400} height={420} rx={20} fill={C.panel} />
+    <path d={`M${x - 10} 470 h420 l-30 -90 h-360 z`} fill={C.amber} />
+    <Label x={x + 200} y={430} text={nome} size={40} fill={C.bg1} />
+    {[0, 1, 2].map((i) => (
+      <rect
+        key={i}
+        x={x + 50 + i * 115}
+        y={660}
+        width={90}
+        height={90}
+        rx={14}
+        fill={C.blue}
+        opacity={i === 1 ? 1 - apagado : 1}
+      />
+    ))}
+    <rect x={x + 30} y={760} width={340} height={14} rx={7} fill={C.mut} />
+  </g>
+);
+
+/** Duas lojas espelhadas: o erro apagado na primeira some na segunda; o backup guarda o histórico. */
+export const DuasLojas: React.FC<SceneProps> = ({dur}) => {
+  const p = useP(dur);
+  const a = ramp(p, 0.3, 0.4);
+  const b = ramp(p, 0.42, 0.52);
+  const cofre = ramp(p, 0.65, 0.8);
+  return (
+    <SceneSvg>
+      <Loja x={70} apagado={a} nome="LOJA 1" />
+      <Loja x={610} apagado={b} nome="LOJA 2" />
+      <path d="M490 690 h100 m-30 -30 l30 30 l-30 30" stroke={C.green} strokeWidth={10} fill="none" strokeLinecap="round" />
+      <g opacity={a}>
+        <path d="M230 640 l70 70 m0 -70 l-70 70" stroke={C.red} strokeWidth={14} strokeLinecap="round" />
+      </g>
+      <g opacity={cofre} transform={`translate(0 ${(1 - cofre) * 40})`}>
+        <rect x={390} y={990} width={300} height={220} rx={26} fill={C.green} />
+        <circle cx={540} cy={1100} r={42} fill={C.bg1} />
+        <Label x={540} y={1250} text="BACKUP: GUARDA O HISTÓRICO" size={38} />
+      </g>
+    </SceneSvg>
+  );
+};
+EOF
+cat > Relogio.tsx <<'EOF'
+import React from 'react';
+import {C} from '../theme';
+import {Label, SceneSvg, useP} from '../lib';
+import type {SceneProps} from '../types';
+
+/** Relógio girando e moedas saindo do caixa a cada tique: custo de cada hora parado. */
+export const Relogio: React.FC<SceneProps> = ({dur}) => {
+  const p = useP(dur);
+  return (
+    <SceneSvg>
+      <circle cx={540} cy={470} r={250} fill={C.panel} stroke={C.white} strokeWidth={14} />
+      {Array.from({length: 12}).map((_, i) => (
+        <line key={i} x1={540} y1={240} x2={540} y2={275} stroke={C.mut} strokeWidth={10} transform={`rotate(${i * 30} 540 470)`} />
+      ))}
+      <line x1={540} y1={470} x2={540} y2={290} stroke={C.amber} strokeWidth={14} strokeLinecap="round" transform={`rotate(${p * 1080} 540 470)`} />
+      <line x1={540} y1={470} x2={540} y2={360} stroke={C.white} strokeWidth={18} strokeLinecap="round" transform={`rotate(${p * 90} 540 470)`} />
+      <circle cx={540} cy={470} r={16} fill={C.white} />
+      <rect x={300} y={860} width={480} height={190} rx={26} fill={C.panel} />
+      <Label x={540} y={975} text="CAIXA" size={64} />
+      {[0, 1, 2, 3, 4].map((k) => {
+        const f = (p * 7 + k * 0.2) % 1;
+        const x = 360 + k * 90;
+        return (
+          <g key={k} opacity={1 - f}>
+            <circle cx={x} cy={1050 + f * 230} r={30} fill={C.amber} />
+            <text x={x} y={1062 + f * 230} fontSize={34} fontWeight={800} fill={C.bg1} textAnchor="middle">$</text>
+          </g>
+        );
+      })}
+    </SceneSvg>
+  );
+};
+EOF
+echo done
+Saída
+
+done
+
+
+bash
+
+cd /home/claude/oracle-remotion/src/scenes && cat > Aviao.tsx <<'EOF'
+import React from 'react';
+import {C} from '../theme';
+import {Label, SceneSvg, ramp, useP} from '../lib';
+import type {SceneProps} from '../types';
+
+/** Avião em voo: a peça nova do motor encaixa sem pousar (upgrade sem parar). */
+export const Aviao: React.FC<SceneProps> = ({dur}) => {
+  const p = useP(dur);
+  const bob = Math.sin(p * 18) * 14;
+  const slide = ramp(p, 0.35, 0.6);
+  const glow = ramp(p, 0.6, 0.75);
+  return (
+    <SceneSvg>
+      {[0, 1, 2].map((i) => {
+        const x = ((1100 - ((p * 900 + i * 380) % 1300)) + 1300) % 1300 - 100;
+        return <ellipse key={i} cx={x} cy={220 + i * 330} rx={110} ry={34} fill={C.panel} />;
+      })}
+      <g transform={`translate(0 ${bob})`}>
+        <ellipse cx={540} cy={600} rx={330} ry={72} fill={C.white} />
+        <path d="M250 600 L130 470 L210 470 L330 590 Z" fill={C.mut} />
+        <path d="M430 620 L650 620 L780 880 L640 880 Z" fill={C.mut} />
+        <circle cx={760} cy={600} r={14} fill={C.blue} />
+        <circle cx={680} cy={596} r={14} fill={C.blue} />
+        <circle cx={600} cy={592} r={14} fill={C.blue} />
+        <circle cx={600} cy={800} r={44} fill={C.bg2} stroke={C.white} strokeWidth={8} />
+        <g transform={`rotate(${p * 4000} 600 800)`}>
+          <line x1={600} y1={766} x2={600} y2={834} stroke={C.white} strokeWidth={8} />
+          <line x1={566} y1={800} x2={634} y2={800} stroke={C.white} strokeWidth={8} />
+        </g>
+        <circle cx={600} cy={800} r={58} fill="none" stroke={C.green} strokeWidth={10} opacity={glow} />
+        <rect x={400 + (1 - slide) * 0} y={880 - slide * 80 + (1 - slide) * -330} width={90} height={60} rx={10} fill={C.amber} opacity={1 - glow * 0.7} />
+      </g>
+      <Label x={540} y={1180} text="MOTOR NOVO, AVIÃO EM VOO" size={50} opacity={glow} fill={C.green} />
+    </SceneSvg>
+  );
+};
+EOF
+cat > Torneira.tsx <<'EOF'
+import React from 'react';
+import {C} from '../theme';
+import {Label, SceneSvg, ramp, useP} from '../lib';
+import type {SceneProps} from '../types';
+
+/** Torneira pingando sobre a conta mensal; ao fechar, a conta diminui. */
+export const Torneira: React.FC<SceneProps> = ({dur}) => {
+  const p = useP(dur);
+  const closed = ramp(p, 0.55, 0.65);
+  const grow = ramp(p, 0, 0.55) * (1 - ramp(p, 0.65, 1) * 0.6);
+  const bar = 60 + grow * 380;
+  return (
+    <SceneSvg>
+      <path d="M200 340 H560 V460" stroke={C.mut} strokeWidth={50} fill="none" strokeLinecap="round" />
+      <g transform={`rotate(${closed * 90} 380 290)`}>
+        <rect x={340} y={250} width={80} height={30} rx={12} fill={C.red} />
+        <rect x={372} y={270} width={16} height={70} fill={C.mut} />
+      </g>
+      {closed < 1 &&
+        [0, 1, 2].map((k) => {
+          const f = (p * 9 + k / 3) % 1;
+          return <circle key={k} cx={560} cy={500 + f * 380} r={20} fill={C.blue} opacity={1 - f} />;
+        })}
+      <rect x={380} y={900} width={640} height={360} rx={24} fill={C.white} />
+      <Label x={700} y={965} text="CONTA DO MÊS" size={40} fill={C.bg1} />
+      <rect x={430} y={1220 - bar * 0.7} width={540} height={bar * 0.7} rx={12} fill={closed > 0.5 ? C.green : C.red} />
+    </SceneSvg>
+  );
+};
+EOF
+cat > Carro.tsx <<'EOF'
+import React from 'react';
+import {C} from '../theme';
+import {Label, SceneSvg, ramp, useP} from '../lib';
+import type {SceneProps} from '../types';
+
+/** Carro de corrida com o freio de mão puxado; ao soltar, acelera. */
+export const Carro: React.FC<SceneProps> = ({dur}) => {
+  const p = useP(dur);
+  const solto = ramp(p, 0.45, 0.55);
+  const go = ramp(p, 0.55, 1);
+  const shake = solto < 1 ? Math.sin(p * 120) * 3 : 0;
+  const x = go * go * 360;
+  return (
+    <SceneSvg>
+      <rect x={0} y={900} width={1080} height={16} fill={C.panel} />
+      {solto >= 1 &&
+        [0, 1, 2].map((i) => <rect key={i} x={120 - go * 40 + x * 0.3} y={760 + i * 36} width={160 + go * 140} height={8} rx={4} fill={C.mut} opacity={0.7} />)}
+      <g transform={`translate(${x + shake} 0)`}>
+        <path d="M250 800 h560 q60 0 60 -40 v-50 q0 -30 -40 -40 l-130 -30 l-80 -90 h-230 l-110 120 q-70 20 -70 80 z" fill={C.red} />
+        <path d="M430 590 h200 l60 90 h-330 z" fill={C.blue} opacity={0.85} />
+        <circle cx={380} cy={820} r={62} fill={C.bg1} stroke={C.white} strokeWidth={10} />
+        <circle cx={720} cy={820} r={62} fill={C.bg1} stroke={C.white} strokeWidth={10} />
+      </g>
+      <circle cx={200} cy={560} r={36} fill={solto < 1 ? C.red : C.green} opacity={solto < 1 ? 0.6 + 0.4 * Math.sin(p * 60) : 1} />
+      <Label x={200} y={640} text="FREIO DE MÃO" size={34} anchor="middle" />
+    </SceneSvg>
+  );
+};
+EOF
+cat > Gaveta.tsx <<'EOF'
+import React from 'react';
+import {AbsoluteFill} from 'remotion';
+import {C} from '../theme';
+import {Label, SceneSvg, ramp, useP} from '../lib';
+import type {SceneProps} from '../types';
+
+/** Gaveta enchendo de pastas; ao chegar em 100% o alarme acende e tudo para. */
+export const Gaveta: React.FC<SceneProps> = ({dur}) => {
+  const p = useP(dur);
+  const fill = ramp(p, 0.05, 0.7);
+  const full = p > 0.72;
+  const n = Math.floor(fill * 8);
+  return (
+    <>
+      {full && <AbsoluteFill style={{background: C.red, opacity: 0.12 + 0.1 * Math.sin(p * 120)}} />}
+      <SceneSvg>
+        <rect x={120} y={430} width={520} height={700} rx={28} fill={C.panel} />
+        <rect x={150} y={470} width={460} height={200} rx={16} fill={C.bg1} />
+        {Array.from({length: n}).map((_, i) => (
+          <rect key={i} x={170 + i * 54} y={500} width={40} height={150} rx={6} fill={i > 5 ? C.red : C.amber} />
+        ))}
+        <rect x={150} y={700} width={460} height={190} rx={16} fill={C.bg2} />
+        <rect x={150} y={920} width={460} height={190} rx={16} fill={C.bg2} />
+        <rect x={800} y={430} width={90} height={700} rx={24} fill={C.bg2} stroke={C.mut} strokeWidth={4} />
+        <rect x={810} y={1120 - fill * 680} width={70} height={fill * 680} rx={18} fill={fill > 0.85 ? C.red : C.amber} />
+        <Label x={845} y={1200} text={`${Math.round(fill * 100)}%`} size={56} />
+        <Label x={380} y={1240} text={full ? 'CHEIO: SISTEMA PARADO' : 'ESPAÇO DE CÓPIAS'} size={46} fill={full ? C.red : C.white} />
+      </SceneSvg>
+    </>
+  );
+};
+EOF
+cat > LinhaDoTempo.tsx <<'EOF'
+import React from 'react';
+import {C} from '../theme';
+import {Label, SceneSvg, ramp, useP} from '../lib';
+import type {SceneProps} from '../types';
+
+const Marco: React.FC<{x: number; texto: string; o: number; cor: string}> = ({x, texto, o, cor}) => (
+  <g opacity={o}>
+    <circle cx={x} cy={650} r={30} fill={cor} />
+    <Label x={x} y={730} text={texto} size={34} />
+  </g>
+);
+
+/** Última cópia, queda e volta, com os colchetes de dados perdidos e tempo parado. */
+export const LinhaDoTempo: React.FC<SceneProps> = ({dur}) => {
+  const p = useP(dur);
+  const line = ramp(p, 0, 0.2);
+  const b1 = ramp(p, 0.3, 0.5);
+  const b2 = ramp(p, 0.5, 0.72);
+  return (
+    <SceneSvg>
+      <line x1={100} y1={650} x2={100 + 880 * line} y2={650} stroke={C.mut} strokeWidth={10} strokeLinecap="round" />
+      <Marco x={220} texto="ÚLTIMA CÓPIA" o={ramp(p, 0.1, 0.2)} cor={C.green} />
+      <Marco x={560} texto="QUEDA" o={ramp(p, 0.2, 0.3)} cor={C.red} />
+      <Marco x={900} texto="SISTEMA DE VOLTA" o={ramp(p, 0.28, 0.4)} cor={C.blue} />
+      <g opacity={b1}>
+        <path d={`M220 580 V540 H${220 + 340 * b1} V580`} stroke={C.amber} strokeWidth={10} fill="none" strokeLinejoin="round" />
+        <Label x={390} y={490} text="DADOS PERDIDOS" size={40} fill={C.amber} />
+      </g>
+      <g opacity={b2}>
+        <path d={`M560 780 V830 H${560 + 340 * b2} V780`} stroke={C.red} strokeWidth={10} fill="none" strokeLinejoin="round" />
+        <Label x={730} y={900} text="TEMPO PARADO" size={40} fill={C.red} />
+      </g>
+    </SceneSvg>
+  );
+};
+EOF
+cat > index.ts <<'EOF'
+import type React from 'react';
+import type {Cena3D, SceneProps} from '../types';
+import {Aviao} from './Aviao';
+import {Carro} from './Carro';
+import {DuasLojas} from './DuasLojas';
+import {Gaveta} from './Gaveta';
+import {LinhaDoTempo} from './LinhaDoTempo';
+import {Padaria} from './Padaria';
+import {Paraquedas} from './Paraquedas';
+import {Relogio} from './Relogio';
+import {Torneira} from './Torneira';
+
+export const CENAS_3D: Record<Cena3D, React.FC<SceneProps>> = {
+  padaria: Padaria,
+  paraquedas: Paraquedas,
+  'duas-lojas': DuasLojas,
+  relogio: Relogio,
+  aviao: Aviao,
+  torneira: Torneira,
+  carro: Carro,
+  gaveta: Gaveta,
+  'linha-do-tempo': LinhaDoTempo,
+};
+EOF
+echo done
+Saída
+
+done
+
+open(p,'w').write(s)
+E
+cat > layers/Presenter.tsx <<'EOF'
+import React from 'react';
+import {AbsoluteFill, OffthreadVideo, staticFile} from 'remotion';
+import {C, FONT} from '../theme';
+
+export const CARD = {left: 700, top: 1290, width: 340, height: 540};
+
+/** Camada única do apresentador: tela cheia ou card vertical (cardness 0..1 suaviza a troca). */
+export const Presenter: React.FC<{cardness: number; videoSrc?: string}> = ({cardness, videoSrc}) => {
+  const k = cardness;
+  const style: React.CSSProperties = {
+    position: 'absolute',
+    left: CARD.left * k,
+    top: CARD.top * k,
+    width: 1080 + (CARD.width - 1080) * k,
+    height: 1920 + (CARD.height - 1920) * k,
+    borderRadius: 40 * k,
+    overflow: 'hidden',
+    boxShadow: k > 0.5 ? '0 12px 50px rgba(0,0,0,.5)' : 'none',
+    border: k > 0.5 ? `4px solid ${C.amber}` : 'none',
+    background: `linear-gradient(160deg, ${C.bg2}, ${C.bg1})`,
+  };
+  return (
+    <div style={style}>
+      {videoSrc ? (
+        <OffthreadVideo src={staticFile(videoSrc)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+      ) : (
+        <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', fontFamily: FONT, color: C.mut}}>
+          <div style={{fontSize: 120 - 50 * k, fontWeight: 900, color: C.white}}>AP</div>
+          <div style={{fontSize: 40 - 14 * k, textAlign: 'center', padding: 20}}>Seu vídeo gravado entra aqui</div>
+        </AbsoluteFill>
+      )}
+    </div>
+  );
+};
+EOF
+cat > layers/Overframe.tsx <<'EOF'
+import React from 'react';
+import {AbsoluteFill, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {C, FONT} from '../theme';
+
+/** Título grande nos primeiros segundos, sobre o apresentador em tela cheia. */
+export const Overframe: React.FC<{texto: string}> = ({texto}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const s = spring({frame, fps, config: {damping: 14}});
+  return (
+    <AbsoluteFill>
+      <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(11,18,32,.92) 0%, rgba(11,18,32,0) 45%)'}} />
+      <div
+        style={{
+          position: 'absolute',
+          left: 60,
+          right: 60,
+          top: 150,
+          fontFamily: FONT,
+          fontWeight: 900,
+          fontSize: 104,
+          lineHeight: 1.02,
+          color: C.white,
+          textTransform: 'uppercase',
+          transform: `translateY(${(1 - s) * -60}px)`,
+          opacity: s,
+        }}
+      >
+        {texto}
+        <div style={{height: 12, width: 220 * s, background: C.amber, marginTop: 24, borderRadius: 6}} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+EOF
+cat > layers/Hyperframe.tsx <<'EOF'
+import React from 'react';
+import {AbsoluteFill, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {C, FONT} from '../theme';
+import type {Cena} from '../types';
+
+/** Chips e números em destaque, entrando um por vez. */
+export const Hyperframe: React.FC<{cena: Cena}> = ({cena}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const chips = cena.chips && cena.chips.length ? cena.chips : cena.texto_tela ? cena.texto_tela.split('|').map((x) => x.trim()) : [];
+  const destaques = cena.destaques ?? [];
+  const dur = Math.max(1, (cena.fim - cena.inicio) * fps);
+  const step = Math.min(fps * 1.6, (dur * 0.7) / Math.max(1, chips.length + destaques.length));
+  return (
+    <AbsoluteFill style={{fontFamily: FONT, padding: '170px 60px 0'}}>
+      {destaques.map((d, i) => {
+        const s = spring({frame: frame - i * step, fps, config: {damping: 13}});
+        return (
+          <div key={d.valor} style={{opacity: s, transform: `scale(${0.8 + 0.2 * s})`, marginBottom: 36, textAlign: 'center'}}>
+            <div style={{fontSize: 190, fontWeight: 900, color: C.amber, lineHeight: 1}}>{d.valor}</div>
+            {d.rotulo && <div style={{fontSize: 56, color: C.white, fontWeight: 700}}>{d.rotulo}</div>}
+          </div>
+        );
+      })}
+      {chips.map((c, i) => {
+        const s = spring({frame: frame - (destaques.length + i) * step, fps, config: {damping: 14}});
+        return (
+          <div
+            key={c}
+            style={{
+              opacity: s,
+              transform: `translateX(${(1 - s) * 140}px)`,
+              background: C.panel,
+              borderLeft: `14px solid ${C.amber}`,
+              borderRadius: 24,
+              color: C.white,
+              fontSize: 58,
+              fontWeight: 800,
+              padding: '26px 38px',
+              marginBottom: 28,
+            }}
+          >
+            {c}
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+EOF
+cat > layers/TelaReal.tsx <<'EOF'
+import React from 'react';
+import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
+import {C} from '../theme';
+import type {Cena} from '../types';
+
+const MONO = 'Consolas, "Courier New", monospace';
+
+/** Terminal de LABORATÓRIO (dados fictícios), usado só como prova por 3 a 5 segundos. */
+export const TelaReal: React.FC<{cena: Cena}> = ({cena}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const linhas = cena.linhas && cena.linhas.length ? cena.linhas : (cena.texto_tela ?? 'SQL> select * from dual;').split('|');
+  const chars = Math.floor((frame / fps) * 38);
+  let left = chars;
+  return (
+    <AbsoluteFill>
+      <div style={{position: 'absolute', left: 50, top: 170, width: 980, height: 1000, background: '#05090F', borderRadius: 26, border: `3px solid ${C.mut}`, overflow: 'hidden'}}>
+        <div style={{background: C.panel, color: C.mut, fontFamily: MONO, fontSize: 30, padding: '16px 26px'}}>
+          LABORATÓRIO · dados fictícios
+        </div>
+        <div style={{padding: 30, fontFamily: MONO, fontSize: 38, lineHeight: 1.45, color: '#86EFAC', whiteSpace: 'pre-wrap'}}>
+          {linhas.map((l, i) => {
+            const show = l.slice(0, Math.max(0, left));
+            left -= l.length;
+            return <div key={i}>{show}</div>;
+          })}
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+EOF
+cat > layers/Captions.tsx <<'EOF'
+import React from 'react';
+import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
+import {C, FONT} from '../theme';
+import type {Cena} from '../types';
+
+/** Legenda queimada: divide a narração da cena em frases e distribui no tempo. */
+export const Captions: React.FC<{cenas: Cena[]; cardness: number}> = ({cenas, cardness}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const t = frame / fps;
+  const cena = cenas.find((c) => t >= c.inicio && t < c.fim);
+  if (!cena || !cena.narracao) return null;
+  const frases = cena.narracao.match(/[^.!?]+[.!?]?/g)?.map((f) => f.trim()).filter(Boolean) ?? [];
+  if (!frases.length) return null;
+  const idx = Math.min(frases.length - 1, Math.floor(((t - cena.inicio) / (cena.fim - cena.inicio)) * frases.length));
+  const card = cardness > 0.5;
+  return (
+    <AbsoluteFill>
+      <div
+        style={{
+          position: 'absolute',
+          left: card ? 40 : 60,
+          width: card ? 630 : 960,
+          top: card ? 1330 : 1560,
+          fontFamily: FONT,
+          fontSize: card ? 44 : 54,
+          fontWeight: 800,
+          lineHeight: 1.2,
+          color: C.white,
+          textShadow: '0 4px 18px rgba(0,0,0,.9)',
+          background: card ? 'transparent' : 'rgba(11,18,32,.55)',
+          padding: card ? 0 : '18px 24px',
+          borderRadius: 20,
+        }}
+      >
+        {frases[idx]}
+      </div>
+    </AbsoluteFill>
+  );
+};
+EOF
+cat > layers/Cta.tsx <<'EOF'
+import React from 'react';
+import {AbsoluteFill, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {C, FONT} from '../theme';
+
+/** Chamada final: "Me chama no DM" + palavra-chave grande. */
+export const Cta: React.FC<{palavra: string; texto?: string}> = ({palavra, texto}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const s = spring({frame: frame - 6, fps, config: {damping: 12}});
+  return (
+    <AbsoluteFill style={{fontFamily: FONT, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 130}}>
+      <div style={{opacity: s, transform: `translateY(${(1 - s) * 80}px)`, textAlign: 'center'}}>
+        {texto && <div style={{color: C.white, fontSize: 52, fontWeight: 800, marginBottom: 18, textShadow: '0 4px 18px rgba(0,0,0,.9)'}}>{texto}</div>}
+        <div style={{color: C.white, fontSize: 48, fontWeight: 700, textShadow: '0 4px 18px rgba(0,0,0,.9)'}}>Me chama no DM com a palavra</div>
+        <div style={{display: 'inline-block', marginTop: 16, background: C.amber, color: C.bg1, fontSize: 92, fontWeight: 900, padding: '14px 52px', borderRadius: 36}}>
+          {palavra}
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+EOF
+echo ok
+Saída
+
+ok
+
+
+bash
+
+cd /home/claude/oracle-remotion && cat > src/ShortComposition.tsx <<'EOF'
+import React from 'react';
+import {AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig} from 'remotion';
+import {C} from './theme';
+import {Captions} from './layers/Captions';
+import {Cta} from './layers/Cta';
+import {Hyperframe} from './layers/Hyperframe';
+import {Overframe} from './layers/Overframe';
+import {Presenter} from './layers/Presenter';
+import {TelaReal} from './layers/TelaReal';
+import {CENAS_3D} from './scenes';
+import type {Cena, ShortProps} from './types';
+
+const isCardMode = (c?: Cena): boolean => !!c && (c.tipo === '3js' || c.tipo === 'hyperframe' || c.tipo === 'tela_real');
+const isOverlay = (c: Cena): boolean => c.tipo === 'overframe' || c.tipo === 'apresentador';
+
+/** 0 = apresentador em tela cheia, 1 = card; média numa janela de 13 frames para suavizar a troca. */
+const cardnessAt = (frame: number, cenas: Cena[], fps: number): number => {
+  let sum = 0;
+  for (let o = -6; o <= 6; o++) {
+    const t = (frame + o) / fps;
+    sum += isCardMode(cenas.find((c) => t >= c.inicio && t < c.fim)) ? 1 : 0;
+  }
+  return sum / 13;
+};
+
+const Fundo: React.FC<{cena: Cena}> = ({cena}) => {
+  const dur = cena.fim - cena.inicio;
+  if (cena.tipo === '3js') {
+    const Cmp = cena.cena_3js ? CENAS_3D[cena.cena_3js] : undefined;
+    return Cmp ? <Cmp dur={dur} /> : null;
+  }
+  if (cena.tipo === 'hyperframe') return <Hyperframe cena={cena} />;
+  if (cena.tipo === 'tela_real') return <TelaReal cena={cena} />;
+  return null;
+};
+
+export const ShortComposition: React.FC<ShortProps> = (props) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const cardness = cardnessAt(frame, props.cenas, fps);
+  const seq = (c: Cena) => ({
+    from: Math.round(c.inicio * fps),
+    durationInFrames: Math.max(1, Math.round((c.fim - c.inicio) * fps)),
+  });
+  return (
+    <AbsoluteFill style={{background: `linear-gradient(170deg, ${C.bg2}, ${C.bg1})`}}>
+      {props.cenas.filter((c) => !isOverlay(c)).map((c, i) => (
+        <Sequence key={`f${i}`} {...seq(c)}>
+          <Fundo cena={c} />
+        </Sequence>
+      ))}
+      <Presenter cardness={cardness} videoSrc={props.videoSrc} />
+      {props.cenas.filter(isOverlay).map((c, i) => (
+        <Sequence key={`o${i}`} {...seq(c)}>
+          {c.tipo === 'overframe' ? <Overframe texto={c.texto_tela ?? props.titulo} /> : <Cta palavra={props.palavra_chave} texto={c.texto_tela} />}
+        </Sequence>
+      ))}
+      <Captions cenas={props.cenas} cardness={cardness} />
+    </AbsoluteFill>
+  );
+};
+EOF
+cat > src/index.ts <<'EOF'
+import {registerRoot} from 'remotion';
+import {RemotionRoot} from './Root';
+
+registerRoot(RemotionRoot);
+EOF
+cat > src/Root.tsx <<'EOF'
+import React from 'react';
+import {Composition} from 'remotion';
+import exemploJson from './exemplo-short.json';
+import {ShortComposition} from './ShortComposition';
+import type {ShortProps} from './types';
+
+const exemplo = exemploJson as unknown as ShortProps;
+const FPS = 30;
+
+export const RemotionRoot: React.FC = () => (
+  <Composition
+    id="Short"
+    component={ShortComposition}
+    width={1080}
+    height={1920}
+    fps={FPS}
+    durationInFrames={60 * FPS}
+    defaultProps={exemplo}
+    calculateMetadata={({props}) => {
+      const fim = props.cenas.length ? props.cenas[props.cenas.length - 1].fim : 60;
+      return {durationInFrames: Math.round(fim * FPS)};
+    }}
+  />
+);
+EOF
+cat > src/exemplo-short.json <<'EOF'
+{
+  "dia": 3,
+  "titulo": "Máquina nova e o sistema continuou lento",
+  "palavra_chave": "DIAGNÓSTICO",
+  "gancho": "Compraram uma máquina nova e o sistema ficou igualzinho. Sabe por quê?",
+  "cenas": [
+    {"inicio": 0, "fim": 3, "tipo": "overframe", "texto_tela": "Máquina nova. Mesma lentidão.", "narracao": "Compraram uma máquina nova e o sistema ficou igualzinho. Sabe por quê?"},
+    {"inicio": 3, "fim": 18, "tipo": "3js", "cena_3js": "carro", "narracao": "Uma empresa de logística comprou uma máquina nova, bem mais cara, e o sistema continuou lento. Os caminhões esperavam para sair."},
+    {"inicio": 18, "fim": 38, "tipo": "hyperframe", "chips": ["Diário no disco lento", "Arquivos desorganizados", "Memória mal distribuída"], "narracao": "Eu abri o relatório do banco e encontrei três coisas. Era como um motor de corrida com o freio de mão puxado."},
+    {"inicio": 38, "fim": 44, "tipo": "tela_real", "linhas": ["SQL> @?/rdbms/admin/awrrpt.sql", "Top 5 Timed Foreground Events", "log file sync ........ 41%"], "narracao": "Corrigi isso em dois ou três dias e o sistema voou."},
+    {"inicio": 44, "fim": 52, "tipo": "3js", "cena_3js": "padaria", "narracao": "O gargalo seguinte já era o programa antigo, não o banco. Antes de gastar, diagnostique."},
+    {"inicio": 52, "fim": 60, "tipo": "apresentador", "narracao": "O seu caso pode ser parecido: me chama no DM."}
+  ]
+}
+EOF
+cat > render.mjs <<'EOF'
+// Uso: node render.mjs DIA
+// Junta pipeline/dia-NN/short.json + gravacoes/dia-NN.mp4 e renderiza saida/dia-NN.mp4
+import {execSync} from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const aqui = path.dirname(fileURLToPath(import.meta.url));
+const raiz = path.resolve(aqui, '..');
+const dia = process.argv[2];
+if (!dia) {
+  console.error('Uso: node render.mjs DIA');
+  process.exit(1);
+}
+const nn = String(dia).padStart(2, '0');
+const shortJson = path.join(raiz, 'pipeline', `dia-${nn}`, 'short.json');
+if (!fs.existsSync(shortJson)) {
+  console.error(`Não achei ${shortJson}. Produza e aprove o short antes.`);
+  process.exit(1);
+}
+const status = (estado, msg) => {
+  try {
+    execSync(`python "${path.join(raiz, 'scripts', 'status.py')}" ${dia} render ${estado} "${msg}"`, {stdio: 'ignore'});
+  } catch {}
+};
+const props = JSON.parse(fs.readFileSync(shortJson, 'utf-8'));
+const gravacao = path.join(raiz, 'gravacoes', `dia-${nn}.mp4`);
+if (fs.existsSync(gravacao)) {
+  fs.mkdirSync(path.join(aqui, 'public'), {recursive: true});
+  fs.copyFileSync(gravacao, path.join(aqui, 'public', `dia-${nn}.mp4`));
+  props.videoSrc = `dia-${nn}.mp4`;
+} else {
+  console.warn(`Sem gravação em ${gravacao}: o apresentador sairá como placeholder.`);
+}
+const propsFile = path.join(raiz, 'pipeline', `dia-${nn}`, 'props.json');
+fs.writeFileSync(propsFile, JSON.stringify(props, null, 2));
+fs.mkdirSync(path.join(raiz, 'saida'), {recursive: true});
+const saida = path.join(raiz, 'saida', `dia-${nn}.mp4`);
+status('rodando', 'renderizando');
+try {
+  execSync(`npx remotion render src/index.ts Short "${saida}" --props="${propsFile}"`, {cwd: aqui, stdio: 'inherit'});
+  status('ok', `saida/dia-${nn}.mp4`);
+} catch (e) {
+  status('falhou', 'erro no render');
+  process.exit(1);
+}
+EOF
+node -e "
+const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json'));
+p.name='oracle-shorts-remotion';p.private=true;p.type='module';p.version='1.0.0';delete p.main;delete p.keywords;delete p.author;delete p.license;delete p.description;
+p.scripts={studio:'remotion studio src/index.ts',render:'node render.mjs',typecheck:'tsc --noEmit'};
+fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
+npx tsc --noEmit && echo TSC_OK
+Saída
+
+TSC_OK
+
+As cenas compilam sem erro de tipos. Agora vou testar o empacotamento do Remotion e montar o pacote para você.
+
+bash
+
+cd /home/claude/oracle-remotion && timeout 240 npx remotion bundle src/index.ts --out-dir=/tmp/bundle-out 2>&1 | tail -8; ls /tmp/bundle-out 2>/dev/null | head
+Saída
+
+Bundling 70%
+Bundling 75%
+Bundling 80%
+Bundling 85%
+Bundling 91%
+Bundling 98%
+⚡️ Cached bundle. Subsequent renders will be faster.
++ /tmp/bundle-out
+1023.bundle.js
+1023.bundle.js.map
+1037.bundle.js
+1037.bundle.js.map
+1078.bundle.js
+1078.bundle.js.map
+123.bundle.js
+123.bundle.js.map
+1262.bundle.js
+1262.bundle.js.map
+
+Checking whether a browser is available for rendering.
+
+bash
+
+cd /home/claude/oracle-remotion && (which chromium chromium-browser google-chrome 2>/dev/null; timeout 90 npx remotion still src/index.ts Short /tmp/frame.png --frame=240 2>&1 | tail -4); ls -la /tmp/frame.png 2>&1 | head -2
+Saída
+
+  }
+}
+
+Node.js v22.23.5
+ls: cannot access '/tmp/frame.png': No such file or directory

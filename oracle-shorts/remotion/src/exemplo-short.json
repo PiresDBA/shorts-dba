@@ -1,0 +1,14 @@
+{
+  "dia": 3,
+  "titulo": "Máquina nova e o sistema continuou lento",
+  "palavra_chave": "DIAGNÓSTICO",
+  "gancho": "Compraram uma máquina nova e o sistema ficou igualzinho. Sabe por quê?",
+  "cenas": [
+    {"inicio": 0, "fim": 3, "tipo": "overframe", "texto_tela": "Máquina nova. Mesma lentidão.", "narracao": "Compraram uma máquina nova e o sistema ficou igualzinho. Sabe por quê?"},
+    {"inicio": 3, "fim": 18, "tipo": "3js", "cena_3js": "carro", "narracao": "Uma empresa de logística comprou uma máquina nova, bem mais cara, e o sistema continuou lento. Os caminhões esperavam para sair."},
+    {"inicio": 18, "fim": 38, "tipo": "hyperframe", "chips": ["Diário no disco lento", "Arquivos desorganizados", "Memória mal distribuída"], "narracao": "Eu abri o relatório do banco e encontrei três coisas. Era como um motor de corrida com o freio de mão puxado."},
+    {"inicio": 38, "fim": 44, "tipo": "tela_real", "linhas": ["SQL> @?/rdbms/admin/awrrpt.sql", "Top 5 Timed Foreground Events", "log file sync ........ 41%"], "narracao": "Corrigi isso em dois ou três dias e o sistema voou."},
+    {"inicio": 44, "fim": 52, "tipo": "3js", "cena_3js": "padaria", "narracao": "O gargalo seguinte já era o programa antigo, não o banco. Antes de gastar, diagnostique."},
+    {"inicio": 52, "fim": 60, "tipo": "apresentador", "narracao": "O seu caso pode ser parecido: me chama no DM."}
+  ]
+}

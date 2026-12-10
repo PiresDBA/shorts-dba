@@ -1,0 +1,97 @@
+{
+  "dia": 2,
+  "titulo": "Redo no disco errado: o erro mais comum que eu vejo",
+  "gancho": "Seu redo está no disco lento e você nem sabe.",
+  "oferta": "Diagnóstico de Lentidão (Performance Assessment)",
+  "palavra_chave": "DIAGNÓSTICO",
+  "legenda_linkedin": "Tudo que o banco faz passa pelo redo. Cada commit espera ele ser escrito — e mesmo assim eu continuo encontrando redo em disco lento. Se o seu wait event é log file sync, olha onde está o redo antes de comprar hardware. #Oracle #Performance",
+  "observacoes_de_entrega": "Take 6, camisa, gravado deitado, handheld (sem tripé). Arquivo portrait 480x640, Alexandre em pé no quadro — sem transpor. Cortes de pausa (regra v4) + estabilização vidstab + grade C. Cartão final (3,5s, sem fala): presente do guia visual no LinkedIn; vídeo do apresentador estendido com último frame congelado + silêncio.",
+  "roteiro_falado": "Tudo o que o banco faz, passa pelo redo. Tudo. Eu continuo encontrando o redo em disco lento. Redo precisa de disco mais rápido, cara, o disco mais rápido do ambiente. Porque cada commit espera por ele. Se o seu wait event é log file sync, abre o relatório, olha onde está o redo. 9 em 10 vezes ele está no lugar errado. Mudo o redo para o disco mais rápido que você tiver. Aí o banco vai começar a respirar. Isso é básico, um arroz com feijão. Mas é o que eu mais vejo de errado por aí. Segue aqui. Amanhã eu vou colocar Top SQL.",
+  "cenas": [
+    {
+      "inicio": 0.0,
+      "fim": 3.38,
+      "narracao": "Tudo o que o banco faz, passa pelo redo. Tudo.",
+      "tipo": "foto",
+      "visual": "maquina",
+      "texto_tela": "REDO NO DISCO|ERRADO"
+    },
+    {
+      "inicio": 3.38,
+      "fim": 6.44,
+      "narracao": "Eu continuo encontrando o redo em disco lento.",
+      "tipo": "foto",
+      "visual": "lento"
+    },
+    {
+      "inicio": 6.44,
+      "fim": 10.26,
+      "narracao": "Redo precisa de disco mais rápido, cara, o disco mais rápido do ambiente.",
+      "tipo": "painel",
+      "visual": "hardware"
+    },
+    {
+      "inicio": 10.26,
+      "fim": 12.92,
+      "narracao": "Porque cada commit espera por ele.",
+      "tipo": "tela_real",
+      "linhas": [
+        "SQL> SELECT * FROM v$log;",
+        "log file sync ... 18%"
+      ]
+    },
+    {
+      "inicio": 12.92,
+      "fim": 18.6,
+      "narracao": "Se o seu wait event é log file sync, abre o relatório, olha onde está o redo.",
+      "tipo": "painel",
+      "visual": "awr"
+    },
+    {
+      "inicio": 18.6,
+      "fim": 21.58,
+      "narracao": "9 em 10 vezes ele está no lugar errado.",
+      "tipo": "painel",
+      "visual": "awr-eventos"
+    },
+    {
+      "inicio": 21.58,
+      "fim": 24.18,
+      "narracao": "Mudo o redo para o disco mais rápido que você tiver.",
+      "tipo": "painel",
+      "visual": "hardware"
+    },
+    {
+      "inicio": 24.18,
+      "fim": 25.7,
+      "narracao": "Aí o banco vai começar a respirar.",
+      "tipo": "painel",
+      "visual": "antes-depois"
+    },
+    {
+      "inicio": 25.7,
+      "fim": 28.3,
+      "narracao": "Isso é básico, um arroz com feijão.",
+      "tipo": "fala"
+    },
+    {
+      "inicio": 28.3,
+      "fim": 31.16,
+      "narracao": "Mas é o que eu mais vejo de errado por aí.",
+      "tipo": "fala"
+    },
+    {
+      "inicio": 31.16,
+      "fim": 34.41,
+      "narracao": "Segue aqui. Amanhã eu vou colocar Top SQL.",
+      "tipo": "fala"
+    },
+    {
+      "inicio": 34.41,
+      "fim": 37.91,
+      "tipo": "foto",
+      "visual": "maquina",
+      "texto_tela": "DEIXEI DE PRESENTE|O GUIA VISUAL DESTE ASSUNTO|ESTÁ NA POSTAGEM DO LINKEDIN"
+    }
+  ]
+}

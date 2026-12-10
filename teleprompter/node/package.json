@@ -1,0 +1,1 @@
+{"description":"Teleprompter com controle remoto (celular lê e grava, computador controla) — sem dependências externas.","engines":{"node":">=18"},"license":"MIT","main":"server.js","name":"teleprompter-node","scripts":{"start":"node server.js"},"version":"1.0.0"}

@@ -1,0 +1,9 @@
+DIA 4 — O WAIT EVENT QUE MAIS ENCONTRO EM CLIENTES
+Short — Oferta: Diagnóstico de Lentidão — Palavra-chave: DIAGNÓSTICO
+
+Me pergunta qual é o wait event que eu mais encontro em cliente. É db file sequential read. Leitura de disco, um bloco por vez. Quase sempre é a mesma história: query sem índice, ou índice que ninguém mantém. O banco lê o disco milhares de vezes para devolver o que um índice devolveria em três leituras. Olha o Top 5 do AWR: se esse evento está no topo, o problema não é hardware. É acesso a dado.
+
+Comenta o wait event que mais aparece aí.
+
+---
+COMO FALAR: responde como quem responde uma pergunta que ouve toda semana. Tom natural, quase de conversa. Enfatiza "não é hardware. É acesso a dado."

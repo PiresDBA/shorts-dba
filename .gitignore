@@ -1,0 +1,33 @@
+# Dependências e builds
+node_modules/
+.browser/
+dist/
+dist-cvm/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+
+# Mídia e arquivos gerados (ficam no Google Drive MUSE / teleprompter)
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.pdf
+*.xlsx
+*.webp
+*.jpg
+*.jpeg
+*.png
+*.gif
+
+# Dados e segredos
+*.db
+*.sqlite
+*.sqlite3
+blobs/
+.previews/
+.env
+*.pem
+*.key
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*

@@ -1,0 +1,9 @@
+DIA 3 — TOP SQL: ACHANDO OS MAIORES CONSUMIDORES
+Short — Oferta: Diagnóstico de Lentidão — Palavra-chave: DIAGNÓSTICO
+
+Banco lento? Antes de mexer em parâmetro, acha quem está consumindo. Abre o Top SQL do AWR, ordenado por tempo decorrido. Os três primeiros quase sempre respondem por mais da metade da carga. Pega o primeiro, olha o plano de execução. Nove vezes em dez o problema está ali: full scan onde devia ter índice, ou join sem filtro. Você não tunna o banco. Você tunna as três queries certas.
+
+Comenta qual query mais te dá dor de cabeça.
+
+---
+COMO FALAR: tom de instrução direta, como quem ensina um colega do lado. Frase-chave pausada: "Você não tunna o banco. Você tunna as três queries certas."

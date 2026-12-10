@@ -1,0 +1,8 @@
+{
+  "description": "A teleprompter with remote control: the phone shows the scrolling script and camera recording, while a control panel opened on the computer sends start, pause, restart and speed commands to the phone, so the presenter never has to touch the phone while recording. The phone can stand upright or lie on its side: an orientation option rotates the reading screen so the text reads landscape.",
+  "entry": "client/dist/index.html",
+  "name": "Teleprompter com Controle Remoto",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "teleprompter-com-controle-remoto"
+}

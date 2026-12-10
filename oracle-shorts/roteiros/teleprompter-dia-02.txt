@@ -1,0 +1,9 @@
+DIA 2 — REDO NO DISCO ERRADO: O ERRO MAIS COMUM QUE EU VEJO
+Short — Oferta: Diagnóstico de Lentidão — Palavra-chave: DIAGNÓSTICO
+
+Tudo que o banco faz passa pelo redo. Tudo. E eu continuo encontrando redo em disco lento. Redo precisa do disco mais rápido do ambiente, porque cada commit espera ele. Se o seu wait event é log file sync, abre o relatório e olha onde está o redo. Nove vezes em dez, está no lugar errado. Muda o redo de disco e o banco respira. É arroz com feijão — e é o que mais vejo errado por aí.
+
+Segue aqui — amanhã tem Top SQL.
+
+---
+COMO FALAR: mesma calma, uma pitada de indignação controlada no "eu continuo encontrando". Enfatiza "Tudo" na primeira frase. Não sorrir no meio — o assunto é sério.

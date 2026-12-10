@@ -1,0 +1,83 @@
+{
+  "dia": 4,
+  "titulo": "O wait event que mais encontro em clientes",
+  "gancho": "O banco te diz o que está esperando. É só saber ler.",
+  "oferta": "Diagnóstico de Lentidão (Performance Assessment)",
+  "palavra_chave": "DIAGNÓSTICO",
+  "legenda_linkedin": "Me pergunta qual é o wait event que eu mais encontro em cliente: db file sequential read. Leitura de disco, um bloco por vez — quase sempre query sem índice. Se esse evento está no topo do AWR, o problema não é hardware. É acesso a dado. #Oracle #Performance",
+  "observacoes_de_entrega": "Take 8, camisa, gravado deitado, handheld (sem tripé). Arquivo portrait 480x640, Alexandre em pé no quadro — sem transpor. Cortes de pausa (regra v4) + estabilização vidstab + grade C. Cartão final (3,5s, sem fala): presente do guia visual no LinkedIn; vídeo do apresentador estendido com último frame congelado + silêncio.",
+  "roteiro_falado": "Me pergunta qual é o wait event que mais eu encontro em clientes, é o db file sequential read, leitura em disco. Um bloco por vez, quase sempre nas mesmas histórias. Query sem índice, índice sem que ninguém mantenha, o banco lê o disco milhares de vezes para devolver o que o índice devolveria em duas ou três leituras. Olha o Top 5 do AWR, se esse evento está no topo, o problema não é hardware, é o acesso aos dados. Comenta o wait event para a gente poder te ajudar.",
+  "cenas": [
+    {
+      "inicio": 0.0,
+      "fim": 5.22,
+      "narracao": "Me pergunta qual é o wait event que mais eu encontro em clientes,",
+      "tipo": "foto",
+      "visual": "maquina",
+      "texto_tela": "DB FILE|SEQUENTIAL READ"
+    },
+    {
+      "inicio": 5.22,
+      "fim": 8.28,
+      "narracao": "é o db file sequential read, leitura em disco.",
+      "tipo": "painel",
+      "visual": "awr-eventos"
+    },
+    {
+      "inicio": 8.28,
+      "fim": 9.54,
+      "narracao": "Um bloco por vez,",
+      "tipo": "tela_real",
+      "linhas": [
+        "db file sequential read",
+        "41% do DB time"
+      ]
+    },
+    {
+      "inicio": 9.54,
+      "fim": 11.98,
+      "narracao": "quase sempre nas mesmas histórias.",
+      "tipo": "fala"
+    },
+    {
+      "inicio": 11.98,
+      "fim": 15.26,
+      "narracao": "Query sem índice, índice sem que ninguém mantenha,",
+      "tipo": "painel",
+      "visual": "indice"
+    },
+    {
+      "inicio": 15.26,
+      "fim": 20.74,
+      "narracao": "o banco lê o disco milhares de vezes para devolver o que o índice devolveria em duas ou três leituras.",
+      "tipo": "painel",
+      "visual": "antes-depois"
+    },
+    {
+      "inicio": 20.74,
+      "fim": 26.06,
+      "narracao": "Olha o Top 5 do AWR, se esse evento está no topo, o problema não é hardware,",
+      "tipo": "painel",
+      "visual": "awr"
+    },
+    {
+      "inicio": 26.06,
+      "fim": 27.88,
+      "narracao": "é o acesso aos dados.",
+      "tipo": "fala"
+    },
+    {
+      "inicio": 27.88,
+      "fim": 31.87,
+      "narracao": "Comenta o wait event para a gente poder te ajudar.",
+      "tipo": "fala"
+    },
+    {
+      "inicio": 31.87,
+      "fim": 35.37,
+      "tipo": "foto",
+      "visual": "maquina",
+      "texto_tela": "DEIXEI DE PRESENTE|O GUIA VISUAL DESTE ASSUNTO|ESTÁ NA POSTAGEM DO LINKEDIN"
+    }
+  ]
+}

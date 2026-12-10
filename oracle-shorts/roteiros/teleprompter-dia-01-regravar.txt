@@ -1,0 +1,17 @@
+DIA 1 — SISTEMA LENTO? NÃO COMECE COMPRANDO MÁQUINA (REGRAVAR DE CAMISA)
+Short — Oferta: Diagnóstico de Lentidão — Palavra-chave: DIAGNÓSTICO
+
+Seu sistema está lento e a primeira ideia é comprar uma máquina nova? Calma.
+
+Quando alguém chega ao médico com febre, ele não opera: pede um exame. No banco de dados é igual.
+
+Existe um relatório, o AWR, que funciona como um exame de sangue: mostra onde o banco perde tempo. Esperando o disco? Esperando outra tarefa? Ou uma conta refeita sem necessidade?
+
+Em poucas horas eu sei onde está o problema.
+
+E em muitos casos, não é a máquina. Comprar hardware é gastar dinheiro sem resolver nada.
+
+Se o seu sistema está lento, me manda no DM a palavra DIAGNÓSTICO.
+
+---
+COMO FALAR: calmo, olhar na lente. Pausa de 1 segundo depois de "Calma.". Sorriso leve só na última frase.

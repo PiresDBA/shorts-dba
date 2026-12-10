@@ -1,0 +1,68 @@
+{
+  "etapas": [
+    "planilha",
+    "roteirista",
+    "validador",
+    "revisor",
+    "aprovado",
+    "render"
+  ],
+  "dias": {
+    "01": {
+      "titulo": "Sistema lento? Não comece comprando máquina",
+      "etapa": "validador",
+      "estado": "ok",
+      "log": [
+        {
+          "quando": "2026-12-09T21:26:13",
+          "etapa": "planilha",
+          "estado": "ok",
+          "msg": "briefing criado (plano)"
+        },
+        {
+          "quando": "2026-12-09T21:26:36",
+          "etapa": "validador",
+          "estado": "ok",
+          "msg": "0 erros, 0 avisos"
+        },
+        {
+          "quando": "2026-12-10T00:27:51",
+          "etapa": "revisor",
+          "estado": "falhou",
+          "msg": "reprovado: consequência em dinheiro só em chips na tela, frase do briefing cortada; faltam legenda_linkedin e observacoes_de_entrega"
+        },
+        {
+          "quando": "2026-12-09T21:28:21",
+          "etapa": "validador",
+          "estado": "ok",
+          "msg": "0 erros, 0 avisos"
+        },
+        {
+          "quando": "2026-12-10T00:28:53",
+          "etapa": "revisor",
+          "estado": "ok",
+          "msg": "short aprovado na 2a revisao"
+        },
+        {
+          "quando": "2026-12-09T21:29:14",
+          "etapa": "aprovado",
+          "estado": "ok",
+          "msg": "short aprovado, teleprompter gerado"
+        },
+        {
+          "quando": "2026-12-09T23:36:37",
+          "etapa": "validador",
+          "estado": "ok",
+          "msg": "0 erros, 0 avisos"
+        },
+        {
+          "quando": "2026-12-09T23:37:27",
+          "etapa": "validador",
+          "estado": "ok",
+          "msg": "0 erros, 0 avisos"
+        }
+      ],
+      "atualizado": "2026-12-09T23:37:27"
+    }
+  }
+}

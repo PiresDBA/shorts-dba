@@ -1,0 +1,90 @@
+{
+  "dia": 5,
+  "titulo": "Full Table Scan nem sempre é ruim",
+  "gancho": "Todo mundo condena o Full Table Scan. Às vezes ele é a resposta certa.",
+  "oferta": "Diagnóstico de Lentidão (Performance Assessment)",
+  "palavra_chave": "DIAGNÓSTICO",
+  "legenda_linkedin": "Todo mundo condena o Full Table Scan. Mas nem sempre ele é o vilão: se a tabela é pequena, ou se a query precisa de uma parte grande dela, ler tudo de uma vez é mais rápido que o índice. O problema é Full Table Scan em tabela gigante, toda hora, para devolver dez linhas. Aí sim, é índice que falta. #Oracle #Performance",
+  "observacoes_de_entrega": "Take 9 (take8 na pasta transcricao-takes), camisa, gravado deitado, handheld (sem tripé). Arquivo 480x640 gravado de lado sem rotação — aplicar transpose=2. Cortes de pausa (regra v4) + deshake + grade eq/colorbalance/hqdn3d + luz do rosto com máscara elíptica + crop peito para cima. Grade A→F→D→E→B→G com crossfades de 0,3s entre cenas (o arquivo final fica mais curto que a soma das cenas por causa dos crossfades). Final de apresentação 5s (silencioso, sem música disponível) + cartão final 3,5s silencioso sobre último frame congelado escurecido. Áudio original mantido, incluindo 'Segue aqui.' no final.",
+  "roteiro_falado": "Todo mundo condena Full Table Scan. Mas nem sempre ele é o vilão. Se a tabela é pequena, ou se a query precisa de uma parte grande dela, o Full Table Scan é mais rápido que o índice. O banco lê tudo de uma vez, sem ficar pulando. O problema é Full Table Scan em tabela gigante, toda hora, para devolver dez linhas. Aí sim, é índice que falta. Não caça o Full Table Scan. Caça o Full Table Scan errado. Segue aqui.",
+  "cenas": [
+    {
+      "inicio": 0.0,
+      "fim": 5.62,
+      "narracao": "Todo mundo condena Full Table Scan. Mas nem sempre ele é o vilão.",
+      "tipo": "fala",
+      "visual": "tela-cheia-A",
+      "texto_tela": "FULL TABLE SCAN"
+    },
+    {
+      "inicio": 5.62,
+      "fim": 9.72,
+      "narracao": "Se a tabela é pequena, ou se a query precisa de uma parte grande dela,",
+      "tipo": "painel",
+      "visual": "zoom-pill-F",
+      "texto_tela": "FULL TABLE SCAN"
+    },
+    {
+      "inicio": 9.72,
+      "fim": 12.4,
+      "narracao": "o Full Table Scan é mais rápido que o índice.",
+      "tipo": "painel",
+      "visual": "painel-lateral-D"
+    },
+    {
+      "inicio": 12.4,
+      "fim": 15.4,
+      "narracao": "O banco lê tudo de uma vez, sem ficar pulando.",
+      "tipo": "painel",
+      "visual": "painel-lateral-D"
+    },
+    {
+      "inicio": 15.4,
+      "fim": 21.36,
+      "narracao": "O problema é Full Table Scan em tabela gigante, toda hora, para devolver dez linhas.",
+      "tipo": "painel",
+      "visual": "numero-gigante-E",
+      "texto_tela": "10 LINHAS"
+    },
+    {
+      "inicio": 21.36,
+      "fim": 23.58,
+      "narracao": "Aí sim, é índice que falta.",
+      "tipo": "tela_real",
+      "visual": "split-B",
+      "linhas": [
+        "TABLE ACCESS FULL",
+        "índice que falta"
+      ]
+    },
+    {
+      "inicio": 23.58,
+      "fim": 27.54,
+      "narracao": "Não caça o Full Table Scan. Caça o Full Table Scan errado.",
+      "tipo": "painel",
+      "visual": "antes-depois-G"
+    },
+    {
+      "inicio": 27.54,
+      "fim": 28.73,
+      "narracao": "Segue aqui.",
+      "tipo": "fala",
+      "visual": "tela-cheia-A"
+    },
+    {
+      "inicio": 28.73,
+      "fim": 33.73,
+      "narracao": "Apresentação final: Pires Soluções.",
+      "tipo": "apresentacao",
+      "visual": "apresentacao-final"
+    },
+    {
+      "inicio": 33.73,
+      "fim": 37.23,
+      "narracao": "Cartão final silencioso: guia visual na postagem do LinkedIn.",
+      "tipo": "foto",
+      "visual": "cartao-final",
+      "texto_tela": "DEIXEI DE PRESENTE|O GUIA VISUAL DESTE ASSUNTO|ESTÁ NA POSTAGEM DO LINKEDIN"
+    }
+  ]
+}

@@ -1,0 +1,1105 @@
+{
+ "roteiros_detalhados": [
+  {
+   "Dia": 1,
+   "Semana": "Semana 1 — Performance",
+   "Peça": "Short",
+   "Título": "Lendo um AWR em 1 minuto",
+   "Roteiro — o que é falado": "Seu banco está lento e a máquina é nova? Não olha CPU. Pede um AWR. Abre a primeira página: Top 5 Timed Foreground Events. Se o primeiro evento é db file sequential read, o problema é leitura de disco — provavelmente SQL sem filtro ou índice faltando. Se é log file sync, o problema é commit demais ou redo lento. Em um minuto você sabe onde está o incêndio — e para de apagar fogo no lugar errado. Amanhã eu te mostro o Top SQL.",
+   "Visual na tela": "0–3s: overframe com o título em type grande 'LENDO UM AWR EM 1 MINUTO' + Alexandre em card vertical ao lado. 3–15s: animação 3JS do relatório AWR se abrindo, seção 'Top 5 Timed Foreground Events' destacada. 15–35s: tela real do relatório, o evento principal destacado em verde. 35–50s: hyperframe com os dois eventos lado a lado e o diagnóstico de cada um. 50–60s: Alexandre de volta em tela cheia, CTA.",
+   "Postura — como agir": "Direto para a câmera, tom calmo de quem já fez isso mil vezes. Nada de gritar ou gesticular demais. Olhar na lente — teleprompter junto da câmera. Ritmo pausado nas duas frases-chave: 'Não olha CPU' e 'onde está o incêndio'.",
+   "Gancho": "Banco lento e máquina nova? O problema está no relatório.",
+   "CTA": "Comenta AWR ou chama no DM para um diagnóstico"
+  },
+  {
+   "Dia": 1,
+   "Semana": "Semana 1 — Performance",
+   "Peça": "How-To",
+   "Título": "AWR em 10 minutos: onde olhar primeiro quando o banco está lento",
+   "Roteiro — o que é falado": "ABERTURA (0:00–0:30) — frase exata: 'Seu banco está lento e a máquina é nova? O problema provavelmente não é hardware. É diagnóstico — e começa aqui.' Cold open de 15s: o caso da logística (máquina nova, sistema lento, caminhões parados) — só o contexto, sem a história completa. BEAT 1 (0:30–2:30) — O que é o AWR e como gerar: awrrpt.sql, snapshot, intervalo. Mostrar na tela a geração do relatório. BEAT 2 (2:30–5:00) — Top 5 Timed Foreground Events: ler a seção, identificar o evento dominante, o que cada um significa (db file sequential read, log file sync, enq: TX). BEAT 3 (5:00–7:30) — Top SQL por tempo decorrido: ordenar, pegar os 3 primeiros, olhar o plano. BEAT 4 (7:30–9:30) — O caso real: redo no disco lento, datafiles espalhados, SGA errada — como cada achado apareceu no relatório. FECHAMENTO (9:30–10:00) — frase exata: 'Performance não se adivinha. Se diagnostica. Na quinta eu te mostro os Wait Events um por um. E se o seu banco está lento agora, me chama no DM.'",
+   "Visual na tela": "Abertura: Alexandre em tela cheia, overframe com o título. Beats 1–3: tela real do relatório AWR com as seções destacadas por hyperframes; animação 3JS mostrando o fluxo sintoma → relatório → evento → causa. Beat 4: diagrama do ambiente da logística (discos, redo, datafiles) em 3JS. Fechamento: Alexandre em tela cheia, CTA na tela.",
+   "Postura — como agir": "Apresentador em pé ou sentado, câmera na altura dos olhos, teleprompter junto da lente. Tom de professor que já fez isso mil vezes: calmo, pausado nos pontos-chave, sem pressa. Não ler a tela — olhar para a câmera e só apontar para os destaques.",
+   "Gancho": "Banco lento e máquina nova? O problema está no relatório.",
+   "CTA": "Comenta AWR ou chama no DM para um diagnóstico"
+  },
+  {
+   "Dia": 1,
+   "Semana": "Semana 1 — Performance",
+   "Peça": "Post LinkedIn",
+   "Título": "O relatório que resolve 80% dos casos de lentidão",
+   "Roteiro — o que é falado": "Quando me chamam para um banco lento, a primeira coisa que eu peço é um AWR. Não olho CPU, não olho memória, não chuto parâmetro. O relatório mostra tudo: Top 5 Timed Foreground Events, Top SQL, Wait Events, o que o banco está esperando e quem está consumindo. Em dez minutos eu sei se o problema é leitura de disco, redo, lock, ou uma query assassina — e o que fazer em cada caso. O resto é execução. O erro mais comum que eu vejo é o DBA começar a tunar sem diagnóstico: muda parâmetro, cria índice, reinicia o banco. E o problema continua lá, porque ninguém olhou o relatório. Performance não se adivinha. Se diagnostica. Na semana que vem eu vou mostrar, peça por peça, como ler um AWR — Top SQL, Wait Events, estatísticas. Segue aqui. E se o seu banco está lento agora, me chama no DM.",
+   "Visual na tela": "Post de texto com o gancho na primeira linha. Imagem de capa opcional: print do Top 5 do AWR com o evento principal destacado. Sem link externo no post — link no primeiro comentário.",
+   "Postura — como agir": "Tom do texto: direto, técnico, sem enrolação. Primeira linha é o gancho. Frases curtas. Fecha com CTA de DM.",
+   "Gancho": "Banco lento e máquina nova? O problema está no relatório.",
+   "CTA": "Comenta AWR ou chama no DM para um diagnóstico"
+  },
+  {
+   "Dia": 2,
+   "Semana": "Semana 1 — Performance",
+   "Peça": "Short",
+   "Título": "Redo no disco errado: o erro mais comum que eu vejo",
+   "Roteiro — o que é falado": "Tudo que o banco faz passa pelo redo. Tudo. E eu continuo encontrando redo em disco lento. Redo precisa do disco mais rápido do ambiente, porque cada commit espera ele. Se o seu wait event é log file sync, abre o relatório e olha onde está o redo. Nove vezes em dez, está no lugar errado. Muda o redo de disco e o banco respira. É arroz com feijão — e é o que mais vejo errado por aí.",
+   "Visual na tela": "0–3s: overframe 'REDO NO DISCO ERRADO'. 3–20s: animação 3JS do fluxo transação → redo log → disco, com o disco lento piscando em vermelho. 20–40s: tela com v$log e o wait event log file sync destacado. 40–55s: hyperframe 'disco rápido x disco lento' com o redo mudando de lugar. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Mesma calma, uma pitada de indignação controlada no 'eu continuo encontrando'. Enfatiza 'Tudo' na primeira frase. Não sorrir no meio — o assunto é sério.",
+   "Gancho": "Seu redo está no disco lento e você nem sabe.",
+   "CTA": "Segue aqui — amanhã tem Top SQL"
+  },
+  {
+   "Dia": 2,
+   "Semana": "Semana 1 — Performance",
+   "Peça": "Post LinkedIn",
+   "Título": "Redo log precisa do disco mais rápido — e quase ninguém respeita isso",
+   "Roteiro — o que é falado": "Tudo que o banco faz passa pelo redo. Cada commit espera o redo ser escrito. E mesmo assim eu continuo encontrando redo em disco lento — às vezes no mesmo disco dos datafiles, às vezes no disco mais barato do storage. O sintoma é sempre o mesmo: log file sync no topo do AWR, aplicação travando em commit, e todo mundo olhando para CPU. A correção é simples: redo no disco mais rápido do ambiente, separado dos datafiles, com tamanho adequado para não trocar de log a cada minuto. Não é teoria. É o primeiro lugar que eu olho em todo ambiente novo — e é o erro que eu mais encontro. Se o seu banco tem log file sync no topo, olha onde está o redo antes de comprar hardware.",
+   "Visual na tela": "Texto + imagem opcional: diagrama simples do fluxo transação → redo → disco. Sem link no post.",
+   "Postura — como agir": "Tom: bronca técnica leve, de quem já viu o erro cem vezes. Frases curtas.",
+   "Gancho": "Seu redo está no disco lento e você nem sabe.",
+   "CTA": "Segue aqui — amanhã tem Top SQL"
+  },
+  {
+   "Dia": 3,
+   "Semana": "Semana 1 — Performance",
+   "Peça": "Short",
+   "Título": "Top SQL: achando os maiores consumidores",
+   "Roteiro — o que é falado": "Banco lento? Antes de mexer em parâmetro, acha quem está consumindo. Abre o Top SQL do AWR, ordenado por tempo decorrido. Os três primeiros quase sempre respondem por mais da metade da carga. Pega o primeiro, olha o plano de execução. Nove vezes em dez o problema está ali: full scan onde devia ter índice, ou join sem filtro. Você não tunna o banco. Você tunna as três queries certas.",
+   "Visual na tela": "0–3s: overframe 'TOP SQL'. 3–20s: animação 3JS: ranking de queries descendo em barras, top 3 destacadas. 20–40s: tela com o Top SQL ordenado por elapsed time e o plano de execução do primeiro. 40–55s: hyperframe '3 queries = mais da metade da carga'. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom de instrução direta, como quem ensina um colega do lado. Aponta para a tela nos momentos de destaque. Frase-chave pausada: 'Você não tunna o banco. Você tunna as três queries certas.'",
+   "Gancho": "Query lenta nem sempre é culpa da query.",
+   "CTA": "Comenta qual query mais te dá dor de cabeça"
+  },
+  {
+   "Dia": 3,
+   "Semana": "Semana 1 — Performance",
+   "Peça": "Post LinkedIn",
+   "Título": "3 queries que matam a performance do seu banco",
+   "Roteiro — o que é falado": "Em quase todo ambiente que eu atendo, três queries respondem por mais da metade da carga. Não são trinta. São três. E o diagnóstico leva minutos: abre o Top SQL do AWR, ordena por tempo decorrido, pega as três primeiras. Depois olha o plano de cada uma. O que eu encontro quase sempre: full scan onde devia ter índice, join sem filtro, ou função em cima da coluna indexada matando o índice. Você não tunna o banco inteiro. Você tunna três queries — e o ambiente inteiro respira. O erro é começar pelo parâmetro. Começa pelo Top SQL.",
+   "Visual na tela": "Texto + imagem opcional: print do Top SQL com as 3 primeiras destacadas. Sem link no post.",
+   "Postura — como agir": "Tom: prático, lista implícita de três itens. Fecha com a frase de efeito.",
+   "Gancho": "Query lenta nem sempre é culpa da query.",
+   "CTA": "Comenta qual query mais te dá dor de cabeça"
+  },
+  {
+   "Dia": 4,
+   "Semana": "Semana 1 — Performance",
+   "Peça": "Short",
+   "Título": "O wait event que mais encontro em clientes",
+   "Roteiro — o que é falado": "Me pergunta qual é o wait event que eu mais encontro em cliente. É db file sequential read. Leitura de disco, um bloco por vez. Quase sempre é a mesma história: query sem índice, ou índice que ninguém mantém. O banco lê o disco milhares de vezes para devolver o que um índice devolveria em três leituras. Olha o Top 5 do AWR: se esse evento está no topo, o problema não é hardware. É acesso a dado.",
+   "Visual na tela": "0–3s: overframe 'DB FILE SEQUENTIAL READ'. 3–20s: animação 3JS: blocos sendo lidos um por um do disco, contador subindo. 20–40s: tela do AWR Top 5 com o evento destacado. 40–55s: hyperframe comparando 'milhares de leituras' vs 'três leituras com índice'. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Responde como quem responde uma pergunta que ouve toda semana. Tom natural, quase de conversa. Enfatiza 'não é hardware. É acesso a dado.'",
+   "Gancho": "O banco te diz o que está esperando. É só saber ler.",
+   "CTA": "Comenta o wait event que mais aparece aí"
+  },
+  {
+   "Dia": 4,
+   "Semana": "Semana 1 — Performance",
+   "Peça": "How-To",
+   "Título": "Wait Events: lendo o que o banco está esperando",
+   "Roteiro — o que é falado": "ABERTURA (0:00–0:30) — frase exata: 'O banco te diz o que está esperando. A pergunta é se você sabe ouvir.' Cold open: o wait event que mais aparece em cliente. BEAT 1 (0:30–2:30) — O que é um wait event: v$system_event, tempo de espera, a diferença entre CPU e espera. BEAT 2 (2:30–5:00) — Os 5 que mais importam: db file sequential read, db file scattered read, log file sync, enq: TX - row lock contention, direct path read — o que cada um significa na prática. BEAT 3 (5:00–7:30) — Na tela: ler o Top 5 do AWR e cruzar com o Top SQL — o evento aponta o sintoma, o SQL aponta o culpado. BEAT 4 (7:30–9:30) — Dois casos reais: db file sequential read resolvido com índice; log file sync resolvido com redo no disco certo. FECHAMENTO (9:30–10:00) — frase exata: 'Espera não é mistério. É o banco falando. Aprende a ouvir e você resolve metade dos casos de lentidão sem tocar em parâmetro nenhum.'",
+   "Visual na tela": "Abertura: Alexandre em tela cheia. Beat 2: hyperframes com os 5 eventos, cada um com ícone e uma linha de significado. Beat 3: tela do AWR com Top 5 + Top SQL lado a lado, setas ligando evento e SQL. Beat 4: animação 3JS dos dois casos (índice criado → leituras caem; redo muda de disco → sync some). Fechamento: Alexandre, CTA.",
+   "Postura — como agir": "Mesma postura do how-to 1. Ritmo pausado na lista dos 5 eventos — um de cada vez, sem correr.",
+   "Gancho": "O banco te diz o que está esperando. É só saber ler.",
+   "CTA": "Comenta o wait event que mais aparece aí"
+  },
+  {
+   "Dia": 4,
+   "Semana": "Semana 1 — Performance",
+   "Peça": "Post LinkedIn",
+   "Título": "As métricas que realmente importam (e as que você pode ignorar)",
+   "Roteiro — o que é falado": "Buffer Cache Hit Ratio alto não significa banco saudável. Já vi ambiente com 99% de hit ratio e usuário reclamando de lentidão — porque o problema era lock, não leitura. As métricas que importam são as que mostram espera: Top 5 Timed Foreground Events, tempo por wait event, e o Top SQL por tempo decorrido. O resto é contexto. Se você monitora cinquenta métricas e nenhuma delas diz onde o banco está esperando, você está monitorando o lugar errado. Começa pelo AWR, pelo Top 5, pelo Top SQL. O resto vem depois.",
+   "Visual na tela": "Texto. Imagem opcional: dois gráficos lado a lado — hit ratio alto vs wait events no topo. Sem link no post.",
+   "Postura — como agir": "Tom: desmonta um mito com calma. Direto.",
+   "Gancho": "O banco te diz o que está esperando. É só saber ler.",
+   "CTA": "Comenta o wait event que mais aparece aí"
+  },
+  {
+   "Dia": 5,
+   "Semana": "Semana 1 — Performance",
+   "Peça": "Short",
+   "Título": "Full Table Scan nem sempre é ruim",
+   "Roteiro — o que é falado": "Todo mundo condena Full Table Scan. Mas nem sempre ele é o vilão. Se a tabela é pequena, ou se a query precisa de uma parte grande dela, o Full Table Scan é mais rápido que o índice — o banco lê tudo de uma vez, sem ficar pulando. O problema é Full Table Scan em tabela gigante, toda hora, para devolver dez linhas. Aí sim, é índice que falta. Não caça o Full Table Scan. Caça o Full Table Scan errado.",
+   "Visual na tela": "0–3s: overframe 'FULL TABLE SCAN'. 3–20s: animação 3JS: tabela pequena sendo lida de uma vez (verde) vs tabela gigante sendo varrida (vermelho). 20–40s: tela com o plano de execução mostrando TABLE ACCESS FULL nos dois casos. 40–55s: hyperframe 'certo x errado'. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom de quem desmonta um mito com calma. Um leve sorriso no 'todo mundo condena'. Frase final pausada: 'Não caça o Full Table Scan. Caça o Full Table Scan errado.'",
+   "Gancho": "Todo mundo condena o Full Table Scan. Às vezes ele é a resposta certa.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 5,
+   "Semana": "Semana 1 — Performance",
+   "Peça": "Post LinkedIn",
+   "Título": "Quando o Full Table Scan é a melhor opção",
+   "Roteiro — o que é falado": "Full Table Scan virou sinônimo de problema — e não é. Se a tabela é pequena, o banco lê tudo de uma vez e pronto. Se a query precisa de 30% da tabela, o índice não ajuda: o banco vai ler o índice e depois ir buscar cada linha no disco, duas vezes o trabalho. O problema é Full Table Scan em tabela de bilhões de linhas, executado centenas de vezes por minuto, para devolver dez linhas. Aí é índice que falta — ou estatística velha enganando o otimizador. Não caça o Full Table Scan. Caça o Full Table Scan errado.",
+   "Visual na tela": "Texto. Imagem opcional: plano de execução dos dois casos. Sem link no post.",
+   "Postura — como agir": "Tom: didático, mito x realidade.",
+   "Gancho": "Todo mundo condena o Full Table Scan. Às vezes ele é a resposta certa.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 6,
+   "Semana": "Semana 1 — Performance",
+   "Peça": "Short",
+   "Título": "Índice demais também é problema",
+   "Roteiro — o que é falado": "Índice demais também é problema. Cada índice é uma estrutura que o banco precisa manter: cada insert, cada update, cada delete escreve em todos os índices da tabela. Já vi tabela com quarenta índices — e metade nunca era usada. O banco pagava o custo de manter quarenta para usar vinte. Antes de criar índice novo, olha os que já existem e os que ninguém usa. Índice que não serve é peso morto.",
+   "Visual na tela": "0–3s: overframe 'ÍNDICE DEMAIS'. 3–20s: animação 3JS: tabela com 40 índices empilhados, metade apagada (não usados). 20–40s: tela com a consulta de índices não usados. 40–55s: hyperframe 'manter 40, usar 20'. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom direto, quase de bronca leve. Enfatiza 'quarenta' e 'peso morto'. Gestos contidos.",
+   "Gancho": "Índice demais pesa tanto quanto índice de menos.",
+   "CTA": "Comenta quantos índices tem sua maior tabela"
+  },
+  {
+   "Dia": 6,
+   "Semana": "Semana 1 — Performance",
+   "Peça": "Post LinkedIn",
+   "Título": "3 mitos sobre índices Oracle",
+   "Roteiro — o que é falado": "Mito 1: quanto mais índice, melhor. Errado — cada índice custa manutenção em todo DML, e índice não usado é peso morto. Mito 2: índice resolve qualquer query lenta. Errado — se a query tem função em cima da coluna, o índice não é usado. Mito 3: índice bitmap serve para tudo. Errado — em tabela com muito DML concorrente, bitmap vira lock. Índice é ferramenta, não amuleto. Antes de criar, verifica se o plano usa, se o custo de manutenção compensa, e se não existe um índice igual parado lá.",
+   "Visual na tela": "Texto em lista numerada (1, 2, 3). Sem link no post.",
+   "Postura — como agir": "Tom: lista direta, cada mito com a correção em uma frase.",
+   "Gancho": "Índice demais pesa tanto quanto índice de menos.",
+   "CTA": "Comenta quantos índices tem sua maior tabela"
+  },
+  {
+   "Dia": 7,
+   "Semana": "Semana 1 — Performance",
+   "Peça": "Short",
+   "Título": "Estatísticas velhas matam performance",
+   "Roteiro — o que é falado": "O otimizador só é tão bom quanto as estatísticas dele. Estatística velha faz o banco escolher o plano errado — e ele escolhe com confiança. Já vi query que passou de segundos para minutos só porque a tabela cresceu e ninguém atualizou as estatísticas. DBMS_STATS não é detalhe. É o que separa o plano certo do plano errado. Verifica as estatísticas antes de mexer em qualquer outra coisa.",
+   "Visual na tela": "0–3s: overframe 'ESTATÍSTICAS VELHAS'. 3–20s: animação 3JS: otimizador escolhendo entre dois planos, o errado destacado. 20–40s: tela com dbms_stats e a consulta de stale_stats. 40–55s: hyperframe 'segundos x minutos' com o mesmo SQL. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom de alerta, sem drama. Frase-chave: 'ele escolhe com confiança' — dita com uma ironia leve. Fecha olhando para a câmera.",
+   "Gancho": "O otimizador só é tão bom quanto as estatísticas dele.",
+   "CTA": "Segue aqui — semana que vem é backup"
+  },
+  {
+   "Dia": 7,
+   "Semana": "Semana 1 — Performance",
+   "Peça": "Post LinkedIn",
+   "Título": "DBMS_STATS: o que quase ninguém configura certo",
+   "Roteiro — o que é falado": "O otimizador decide o plano com base nas estatísticas. Se elas estão velhas, ele decide errado — com confiança. O que eu encontro em quase todo ambiente: estatísticas desatualizadas em tabelas que crescem todo dia, ou coleta automática desligada porque 'alguém' achou que pesava. O resultado é query que era rápida e ficou lenta do nada, sem ninguém mexer em nada. A correção é rotina: coleta regular, atenção a tabelas voláteis, e stale_stats monitorado. Antes de mexer em parâmetro, índice ou hardware, verifica as estatísticas. É o primeiro lugar que eu olho quando uma query boa fica ruim.",
+   "Visual na tela": "Texto. Imagem opcional: print da consulta de stale_stats. Sem link no post.",
+   "Postura — como agir": "Tom: alerta técnico. Fecha com a regra prática.",
+   "Gancho": "O otimizador só é tão bom quanto as estatísticas dele.",
+   "CTA": "Segue aqui — semana que vem é backup"
+  },
+  {
+   "Dia": 8,
+   "Semana": "Semana 2 — Backup e Recovery",
+   "Peça": "Short",
+   "Título": "Seu backup não vale nada até você testar o restore",
+   "Roteiro — o que é falado": "Seu backup roda todo dia, verde, sem erro. E se o banco cair agora, você restaura? Não sabe. Porque backup que nunca foi testado é promessa, não é recuperação. O teste é simples: RESTORE DATABASE VALIDATE. Ele lê todos os backupsets e diz se o restore funciona — sem restaurar nada, sem parar produção. Se o VALIDATE passar, seu backup existe. Se falhar, você descobre agora — não na hora do desastre. Backup válido não é backup testado. Testa o seu essa semana. E me conta quando foi seu último teste de restore.",
+   "Visual na tela": "0–3s: overframe com o título em type grande 'SEU BACKUP NÃO VALE NADA ATÉ TESTAR O RESTORE' + Alexandre em card vertical ao lado. 3–15s: animação 3JS: backup verde rodando todo dia, relógio girando, um ponto de interrogação sobre o restore. 15–35s: tela real do RMAN com RESTORE DATABASE VALIDATE rodando e a saída de validação. 35–50s: hyperframe 'backup válido ≠ backup testado' com check verde e X vermelho. 50–60s: Alexandre em tela cheia, CTA.",
+   "Postura — como agir": "Direto para a câmera, tom calmo e firme. Enfatiza 'promessa' e 'não na hora do desastre'. Olhar na lente — teleprompter junto da câmera. Nada de gesticular demais.",
+   "Gancho": "Backup verde todo dia não significa nada.",
+   "CTA": "Comenta quando foi seu último teste de restore"
+  },
+  {
+   "Dia": 8,
+   "Semana": "Semana 2 — Backup e Recovery",
+   "Peça": "How-To",
+   "Título": "Validação de backup RMAN: o teste que prova que o restore funciona",
+   "Roteiro — o que é falado": "ABERTURA (0:00–0:30) — frase exata: 'Seu backup está verde todo dia. E se o banco cair agora, ele volta? A resposta está num comando que quase ninguém roda.' Cold open de 15s: backup que nunca foi testado é promessa, não recuperação. BEAT 1 (0:30–2:30) — A diferença entre backup e recuperação: backup completo não garante restore; o que pode falhar (backupset corrompido, peça faltando, catalog desatualizado). Na tela: LIST BACKUP e REPORT OBSOLETE. BEAT 2 (2:30–5:00) — RESTORE DATABASE VALIDATE: o que ele faz, o que não faz (não restaura nada, não para produção), como interpretar a saída. Na tela: RESTORE DATABASE VALIDATE, RESTORE DATABASE VALIDATE CHECK LOGICAL e RESTORE ARCHIVELOG ALL VALIDATE. BEAT 3 (5:00–7:30) — BACKUP VALIDATE DATABASE e VALIDATE BACKUPSET: validar o backup no momento da criação e na rotina semanal. Na tela: BACKUP VALIDATE DATABASE e VALIDATE BACKUPSET. BEAT 4 (7:30–9:30) — O teste completo: restore de verdade em homologação, medir o tempo (RTO) e documentar. Na tela: RESTORE DATABASE PREVIEW, RESTORE DATABASE e RECOVER DATABASE. FECHAMENTO (9:30–10:00) — frase exata: 'Backup que nunca foi testado é promessa. Roda o VALIDATE essa semana — e na quinta eu te mostro o Flashback na prática. Se o seu restore nunca foi testado, me chama no DM.'",
+   "Visual na tela": "Abertura: Alexandre em tela cheia, overframe com o título. Beat 1: tela do RMAN com LIST BACKUP e REPORT OBSOLETE, hyperframes explicando cada falha possível. Beat 2: tela real do RESTORE DATABASE VALIDATE rodando, saída destacada; animação 3JS do fluxo backupset → validação → veredicto. Beat 3: terminal com BACKUP VALIDATE DATABASE e VALIDATE BACKUPSET. Beat 4: animação 3JS do restore em homologação com cronômetro; hyperframe com o tempo medido. Fechamento: Alexandre em tela cheia, CTA na tela.",
+   "Postura — como agir": "Apresentador em pé ou sentado, câmera na altura dos olhos, teleprompter junto da lente. Tom de professor que já fez isso mil vezes: calmo, pausado nos pontos-chave, sem pressa. Não ler a tela — olhar para a câmera e só apontar para os destaques.",
+   "Gancho": "Backup verde todo dia não significa nada.",
+   "CTA": "Comenta quando foi seu último teste de restore"
+  },
+  {
+   "Dia": 8,
+   "Semana": "Semana 2 — Backup e Recovery",
+   "Peça": "Post LinkedIn",
+   "Título": "Backup válido não é backup testado",
+   "Roteiro — o que é falado": "Todo dia o backup termina verde. Sem erro, sem alerta, tudo certo no relatório. E se o banco cair agora, você restaura? A maioria não sabe — porque nunca testou. Backup e recuperação são coisas diferentes. O backup é uma cópia. A recuperação é a prova de que a cópia funciona. E a prova tem nome: RESTORE DATABASE VALIDATE. Ele lê todos os backupsets e diz se o restore funciona, sem restaurar nada e sem parar produção. Se passar, seu backup existe. Se falhar, você descobre agora — não na hora do desastre, com o diretor na sua mesa. O erro que eu mais vejo é confiar no 'completed successfully' do log. Log verde não prova nada: peça corrompida, archive faltando, catalog desatualizado — tudo isso passa batido até o dia em que você precisa. Minha rotina é simples: VALIDATE toda semana, restore completo em homologação todo mês, e o tempo de restore medido e documentado. Porque na hora do desastre ninguém pergunta se o backup rodou. Perguntam quanto tempo leva para voltar. E aí, quando foi seu último teste de restore?",
+   "Visual na tela": "Post de texto com o gancho na primeira linha. Imagem de capa opcional: print da saída do RESTORE DATABASE VALIDATE com o resultado destacado. Sem link externo no post — link no primeiro comentário.",
+   "Postura — como agir": "Tom do texto: direto, técnico, sem enrolação. Primeira linha é o gancho. Frases curtas. Fecha com a pergunta ao leitor.",
+   "Gancho": "Backup verde todo dia não significa nada.",
+   "CTA": "Comenta quando foi seu último teste de restore"
+  },
+  {
+   "Dia": 9,
+   "Semana": "Semana 2 — Backup e Recovery",
+   "Peça": "Short",
+   "Título": "Backup terminou sem erro. E daí?",
+   "Roteiro — o que é falado": "Backup terminou sem erro. E daí? O log verde diz que a cópia foi feita. Não diz se o restore funciona, nem quanto tempo ele leva. E no desastre ninguém pergunta se o backup rodou. Perguntam quanto tempo leva para voltar — e essa resposta você tem que ter antes. Mede o tempo do restore completo em homologação, anota, documenta. RTO não é chute. É número medido. Se você não sabe o tempo do seu restore, você não tem plano de recuperação. Tem um backup. E backup sem plano de recuperação é só disco ocupado.",
+   "Visual na tela": "0–3s: overframe 'BACKUP TERMINOU SEM ERRO. E DAÍ?'. 3–20s: animação 3JS: log verde com check, e ao lado um cronômetro parado com ponto de interrogação. 20–40s: tela do restore em homologação rodando, tempo sendo medido. 40–55s: hyperframe 'RTO = número medido, não chute'. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom de pergunta direta, quase desafiando o espectador. Enfatiza 'você não sabe' e 'número medido'. Olhar na lente, ritmo pausado na frase-chave.",
+   "Gancho": "Se você não sabe o tempo de restore, você não tem plano de recuperação.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 9,
+   "Semana": "Semana 2 — Backup e Recovery",
+   "Peça": "Post LinkedIn",
+   "Título": "Quanto tempo leva o seu restore? A maioria não sabe",
+   "Roteiro — o que é falado": "Pergunta simples: quanto tempo leva o restore completo do seu banco? Se a resposta é 'não sei', você não tem plano de recuperação — tem um backup. E no dia do desastre, a pergunta que vão te fazer não é se o backup rodou. É quando o sistema volta. RTO não é chute nem promessa de fornecedor. É número medido. A forma de medir é simples: restore completo em ambiente de homologação, com os mesmos backupsets de produção, cronometrado do início ao fim — restore, recover, open. E o resultado vai para o documento de recuperação, não fica na sua cabeça. O que eu vejo em quase todo ambiente: backup rodando há anos, restore testado zero vezes, e o tempo de volta estimado 'no feeling'. Aí o desastre chega, o restore leva o dobro do esperado, e ninguém entende por quê. Mede o seu essa semana. Se o tempo não cabe no RTO que o negócio precisa, o problema é arquitetural — e precisa ser resolvido antes, não durante o desastre. Segue aqui. Amanhã eu mostro o que fazer quando o archive falta no meio do restore.",
+   "Visual na tela": "Texto. Imagem opcional: linha do tempo do restore — restore, recover, open — com o tempo de cada etapa. Sem link no post.",
+   "Postura — como agir": "Tom: direto, com uma pergunta que incomoda logo no início. Frases curtas. Fecha apontando para o vídeo do dia seguinte.",
+   "Gancho": "Se você não sabe o tempo de restore, você não tem plano de recuperação.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 10,
+   "Semana": "Semana 2 — Backup e Recovery",
+   "Peça": "Short",
+   "Título": "O cron que zerava a fita e quase custou um fim de semana de pedidos",
+   "Roteiro — o que é falado": "Um rm no diretório errado. Um archive faltando. E um sábado inteiro de pedidos em risco. Quando o archive falta no meio do restore, você não força — você recua com controle. Primeiro descobre onde está o buraco: V$ARCHIVED_LOG mostra a sequência que falta. Depois faz o restore incompleto até o último SCN válido: SET UNTIL SCN, RESTORE DATABASE, RECOVER DATABASE, OPEN RESETLOGS. O banco volta — até onde o archive permite. O resto é dado perdido, e alguém precisa saber disso antes, não depois. A lição não é 'não apaga arquivo'. É: archive é backup também. Protege, monitora e testa o restore. Comenta se seu backup já te deixou na mão.",
+   "Visual na tela": "0–3s: overframe 'O CRON QUE ZERAVA A FITA'. 3–15s: cold open de 15s: animação 3JS de um arquivo sendo apagado e a sequência de archives com um buraco no meio. 15–35s: tela com V$ARCHIVED_LOG mostrando a sequência que falta. 35–50s: tela do RMAN com SET UNTIL SCN, RESTORE DATABASE, RECOVER DATABASE e OPEN RESETLOGS. 50–60s: Alexandre em tela cheia, CTA.",
+   "Postura — como agir": "Tom sério, sem dramatizar. É caso técnico, não historinha: conta o fato em duas frases e vai direto para o procedimento. Enfatiza 'não força — recua com controle'.",
+   "Gancho": "Um rm no diretório errado, um archive faltando, um sábado de pedidos perdido.",
+   "CTA": "Comenta se seu backup já te deixou na mão"
+  },
+  {
+   "Dia": 10,
+   "Semana": "Semana 2 — Backup e Recovery",
+   "Peça": "Post LinkedIn",
+   "Título": "Restore com archive faltando: o que fazer quando o backup não cobre tudo",
+   "Roteiro — o que é falado": "O restore parou no meio porque falta um archive log. E agora? A primeira regra: não força. Não inventa, não pula etapa. Você descobre onde está o buraco — V$ARCHIVED_LOG mostra a sequência que falta e até onde o recover consegue chegar. Depois faz o restore incompleto, com controle: SET UNTIL SCN até o último archive válido, RESTORE DATABASE, RECOVER DATABASE e OPEN RESETLOGS. O banco volta — até onde o archive permite. O que ficou depois daquele SCN é dado perdido. E isso precisa ser comunicado ao negócio antes de abrir o banco, não depois: quantas transações se perdem, de quando até quando, e o que precisa ser refeito. O erro que eu vejo é tratar archive como detalhe. Archive é backup também: sem ele, o backup full só te devolve o banco do dia do backup — tudo depois disso depende dos archives. Por isso a rotina é simples: monitora a geração de archive, protege o destino, roda CROSSCHECK BACKUP e testa o restore. O dia em que você descobre que falta archive não pode ser o dia do desastre.",
+   "Visual na tela": "Texto. Imagem opcional: linha do tempo do archive com o buraco destacado e o ponto de restore incompleto. Sem link no post.",
+   "Postura — como agir": "Tom: manual de emergência — calmo, passo a passo, sem pânico. Fecha com a regra de prevenção.",
+   "Gancho": "Um rm no diretório errado, um archive faltando, um sábado de pedidos perdido.",
+   "CTA": "Comenta se seu backup já te deixou na mão"
+  },
+  {
+   "Dia": 11,
+   "Semana": "Semana 2 — Backup e Recovery",
+   "Peça": "Short",
+   "Título": "Flashback salva carreiras",
+   "Roteiro — o que é falado": "Apagou a tabela errada? Respira — tem conserto. Se a tabela foi dropada, ela está na lixeira: FLASHBACK TABLE sua_tabela TO BEFORE DROP. Voltou, com dados e tudo. Se foi um delete ou update errado, usa o Flashback Query: SELECT da tabela AS OF TIMESTAMP, acha o dado, devolve. E se o estrago foi maior, tem o Flashback Database — volta o banco inteiro para um ponto no passado. Mas atenção: Flashback Database precisa estar ligado antes, com flashback logs e espaço na FRA. Não adianta lembrar dele depois do erro. Flashback salva carreira — de quem configurou antes.",
+   "Visual na tela": "0–3s: overframe 'FLASHBACK SALVA CARREIRAS'. 3–20s: animação 3JS: tabela caindo na lixeira e voltando com FLASHBACK TABLE TO BEFORE DROP. 20–40s: tela com SELECT AS OF TIMESTAMP mostrando o dado de antes do erro. 40–55s: hyperframe com a escada do Flashback — Query, Table, Database. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom de alívio no início ('Respira'), depois instrução direta. Enfatiza 'configurou antes'. Gestos contidos, olhar na lente.",
+   "Gancho": "Apagou a tabela errada? Respira — tem conserto.",
+   "CTA": "Chama no DM se já passou por isso"
+  },
+  {
+   "Dia": 11,
+   "Semana": "Semana 2 — Backup e Recovery",
+   "Peça": "How-To",
+   "Título": "Flashback Database na prática",
+   "Roteiro — o que é falado": "ABERTURA (0:00–0:30) — frase exata: 'Apagou a tabela errada? Respira. Tem conserto — e na maioria dos casos não precisa de restore.' Cold open de 15s: o erro operacional mais comum em produção. BEAT 1 (0:30–2:30) — A escada do Flashback: Flashback Query (AS OF TIMESTAMP), Flashback Table (TO BEFORE DROP e TO TIMESTAMP) e Flashback Database (o banco inteiro). Quando usar cada um — e o que cada um não resolve. BEAT 2 (2:30–5:00) — Flashback Table na prática: SHOW RECYCLEBIN, FLASHBACK TABLE ... TO BEFORE DROP e FLASHBACK TABLE ... TO TIMESTAMP; o que volta e o que não volta (índices, constraints, triggers). Na tela: os comandos rodando e a tabela de volta. BEAT 3 (5:00–7:30) — Flashback Database: pré-requisitos — archivelog, ALTER DATABASE FLASHBACK ON, db_flashback_retention_target e V$FLASHBACK_DATABASE_LOG; o comando FLASHBACK DATABASE TO TIMESTAMP, TO SCN e TO RESTORE POINT; CREATE RESTORE POINT antes de mudanças arriscadas. BEAT 4 (7:30–9:30) — O erro que eu vejo: Flashback Database desligado na hora do desastre; o que fazer quando não tem flashback log — restore incompleto com RMAN até o ponto (SET UNTIL TIME, RESTORE, RECOVER, OPEN RESETLOGS). O que precisa estar ligado antes. FECHAMENTO (9:30–10:00) — frase exata: 'Flashback é o atalho — restore é o caminho longo. Configura antes, porque depois do erro é tarde. Amanhã eu te mostro como a FRA cheia derruba produção. E se você já apagou a tabela errada, me chama no DM.'",
+   "Visual na tela": "Abertura: Alexandre em tela cheia, overframe com o título. Beat 1: animação 3JS da escada do Flashback — Query, Table, Database — cada nível com um exemplo. Beat 2: tela com SHOW RECYCLEBIN e FLASHBACK TABLE TO BEFORE DROP / TO TIMESTAMP rodando. Beat 3: tela com ALTER DATABASE FLASHBACK ON, db_flashback_retention_target e V$FLASHBACK_DATABASE_LOG; comando FLASHBACK DATABASE TO TIMESTAMP. Beat 4: hyperframe 'ligado antes x desligado na hora' — o erro que eu vejo. Fechamento: Alexandre em tela cheia, CTA na tela.",
+   "Postura — como agir": "Mesma postura do how-to do dia 8. Ritmo pausado na escada do Flashback — um nível de cada vez, sem correr.",
+   "Gancho": "Apagou a tabela errada? Respira — tem conserto.",
+   "CTA": "Chama no DM se já passou por isso"
+  },
+  {
+   "Dia": 11,
+   "Semana": "Semana 2 — Backup e Recovery",
+   "Peça": "Post LinkedIn",
+   "Título": "Apagou a tabela errada? O que fazer nos primeiros 5 minutos",
+   "Roteiro — o que é falado": "Apagou a tabela errada? Respira. Os primeiros cinco minutos decidem se isso vira uma história engraçada ou um dia perdido. Primeiro: não faz nada no impulso. Não roda restore, não reinicia o banco, não tenta 'consertar' na mão. Segundo: identifica o que aconteceu. Drop de tabela? Ela está na lixeira — SHOW RECYCLEBIN, e FLASHBACK TABLE ... TO BEFORE DROP devolve com dados e tudo. Delete ou update errado? Flashback Query: SELECT ... AS OF TIMESTAMP, acha o dado de antes do erro e devolve. Terceiro: se o estrago foi maior, Flashback Database volta o banco inteiro para um ponto no passado — mas só funciona se estava ligado antes, com flashback logs e espaço na FRA. A lição é simples: Flashback se configura antes do erro, não depois. Verifica hoje se o Flashback Database está ligado nos seus bancos críticos, qual é o db_flashback_retention_target, e quanto de flashback log você consegue guardar. O dia em que você precisa dele não é o dia de descobrir que ele estava desligado. E se você já passou por isso, me chama no DM.",
+   "Visual na tela": "Texto em lista de três passos (Primeiro, Segundo, Terceiro). Imagem opcional: a escada do Flashback em diagrama. Sem link no post.",
+   "Postura — como agir": "Tom: manual de primeiros socorros — calmo, passo a passo. Fecha com a verificação que o leitor tem que fazer hoje.",
+   "Gancho": "Apagou a tabela errada? Respira — tem conserto.",
+   "CTA": "Chama no DM se já passou por isso"
+  },
+  {
+   "Dia": 12,
+   "Semana": "Semana 2 — Backup e Recovery",
+   "Peça": "Short",
+   "Título": "FRA cheia derruba produção",
+   "Roteiro — o que é falado": "FRA cheia derruba produção. A FRA guarda archive log, backup, flashback log — tudo que o banco precisa para sobreviver. Quando ela enche, o banco para de arquivar. E quando o banco não arquiva, ele trava. Não é teoria: é o erro que mais derruba ambiente que eu vejo. A consulta é uma só: V$RECOVERY_AREA_USAGE. Ela mostra quem está comendo o espaço — archive, backup ou flashback. Achou o culpado, resolve: move backup para fora, ajusta a retenção, aumenta o tamanho. Mas a regra é monitorar antes de encher. FRA não se olha quando estoura. Se olha todo dia.",
+   "Visual na tela": "0–3s: overframe 'FRA CHEIA DERRUBA PRODUÇÃO'. 3–20s: animação 3JS: FRA enchendo como um tanque — archive, backup e flashback entrando até transbordar, banco travando. 20–40s: tela com V$RECOVERY_AREA_USAGE mostrando quem consome o espaço. 40–55s: hyperframe com as três ações — mover backup, ajustar retenção, aumentar tamanho. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom de alerta, sem drama. Enfatiza 'ele trava' e 'todo dia'. Olhar na lente.",
+   "Gancho": "Archive log lotado é problema anunciado.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 12,
+   "Semana": "Semana 2 — Backup e Recovery",
+   "Peça": "Post LinkedIn",
+   "Título": "5 coisas que você precisa monitorar na FRA",
+   "Roteiro — o que é falado": "A FRA é o pulmão do banco: guarda archive log, backup, flashback log e controlfile. Quando ela enche, o banco para de arquivar — e quando o banco não arquiva, ele trava. E trava em produção, no pior horário. As cinco coisas que eu monitoro em toda FRA: primeiro, o percentual de uso — V$RECOVERY_AREA_USAGE mostra quanto já foi e quem está consumindo. Segundo, o crescimento de archive log: se a geração dispara, alguma coisa mudou no banco. Terceiro, o espaço de backup: backup velho parado na FRA é disco ocupado à toa — move para fora ou ajusta a retenção. Quarto, o flashback log: Flashback Database ligado sem espaço é promessa vazia. Quinto, o tamanho do destino: db_recovery_file_dest_size precisa caber na retenção que você prometeu. A regra é simples: FRA não se monitora quando estoura. Se monitora todo dia, com alerta antes de chegar em 80%. O dia em que a FRA enche não pode ser o dia em que você descobre que ela estava cheia.",
+   "Visual na tela": "Texto em lista numerada (1 a 5). Imagem opcional: gráfico de uso da FRA por tipo de arquivo. Sem link no post.",
+   "Postura — como agir": "Tom: checklist direto, cada item com a ação em uma frase. Fecha com a regra do alerta aos 80%.",
+   "Gancho": "Archive log lotado é problema anunciado.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 13,
+   "Semana": "Semana 2 — Backup e Recovery",
+   "Peça": "Short",
+   "Título": "Retenção mal configurada",
+   "Roteiro — o que é falado": "Retenção mal configurada. Ou você guarda backup demais e gasta disco à toa, ou guarda de menos e descobre na hora do desastre. A retenção do RMAN se configura em dois jeitos: por redundância — quantas cópias de cada backup você guarda — ou por janela de recuperação — quantos dias para trás você consegue voltar. O comando é CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 7 DAYS — ou TO REDUNDANCY 2. Escolhe um, documenta, e deixa o RMAN apagar o obsoleto com REPORT OBSOLETE e DELETE OBSOLETE. Retenção não é detalhe. É o que decide até onde o seu restore alcança. Comenta sua política de retenção.",
+   "Visual na tela": "0–3s: overframe 'RETENÇÃO MAL CONFIGURADA'. 3–20s: animação 3JS: dois cenários lado a lado — disco enchendo de backup velho vs linha do tempo curta demais para voltar. 20–40s: tela do RMAN com CONFIGURE RETENTION POLICY e SHOW ALL. 40–55s: hyperframe 'redundância x janela de recuperação'. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom didático, comparando os dois extremos. Enfatiza 'até onde o seu restore alcança'. Gestos contidos.",
+   "Gancho": "Backup demais custa dinheiro, backup de menos custa a empresa.",
+   "CTA": "Comenta sua política de retenção"
+  },
+  {
+   "Dia": 13,
+   "Semana": "Semana 2 — Backup e Recovery",
+   "Peça": "Post LinkedIn",
+   "Título": "Política de retenção RMAN: quanto backup é suficiente?",
+   "Roteiro — o que é falado": "Quanto backup é suficiente? A resposta não é 'quanto mais, melhor'. É: até onde o negócio precisa voltar. A retenção do RMAN tem dois modelos. Redundância: quantas cópias de cada backup você guarda — CONFIGURE RETENTION POLICY TO REDUNDANCY 2 guarda duas. Janela de recuperação: quantos dias para trás você consegue voltar — TO RECOVERY WINDOW OF 7 DAYS garante sete dias de restore. Escolhe um e documenta. O que eu vejo em quase todo ambiente: retenção nunca configurada — o padrão do RMAN é REDUNDANCY 1 — e ninguém sabe até onde o restore alcança. Ou o contrário: retenção infinita, disco enchendo, e backup velho ocupando a FRA. A rotina certa é simples: define a política com o negócio, configura, roda REPORT OBSOLETE para ver o que já passou da validade e DELETE OBSOLETE para limpar. E testa o restore no ponto mais antigo da janela — porque retenção que nunca foi testada é promessa, igual a backup. Comenta sua política de retenção.",
+   "Visual na tela": "Texto. Imagem opcional: os dois modelos de retenção em diagrama — redundância e janela. Sem link no post.",
+   "Postura — como agir": "Tom: explicação direta, com os dois modelos lado a lado. Fecha com a pergunta ao leitor.",
+   "Gancho": "Backup demais custa dinheiro, backup de menos custa a empresa.",
+   "CTA": "Comenta sua política de retenção"
+  },
+  {
+   "Dia": 14,
+   "Semana": "Semana 2 — Backup e Recovery",
+   "Peça": "Short",
+   "Título": "Recovery sem documentação",
+   "Roteiro — o que é falado": "Na hora do desastre, ninguém lembra o procedimento de cabeça. Recovery sem documentação é improviso — e improviso com o banco fora do ar custa caro. O documento é simples: qual é o backup, onde está, qual é o comando do restore, qual é a ordem, quanto tempo leva, quem chama quem. E o principal: ele precisa ser testado. Documento de recuperação que nunca foi executado é ficção. Escreve o seu, testa em homologação, mede o tempo e deixa do lado do telefone. Na hora do desastre, você não pensa. Você executa. Segue aqui — semana que vem é Data Guard e GoldenGate.",
+   "Visual na tela": "0–3s: overframe 'RECOVERY SEM DOCUMENTAÇÃO'. 3–20s: animação 3JS: banco fora do ar, relógio correndo, e um documento em branco ao lado. 20–40s: tela com o checklist de recuperação — backup, comando, ordem, tempo, quem avisar. 40–55s: hyperframe 'na hora do desastre, você executa — não pensa'. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom firme, de fechamento de semana. Enfatiza 'você executa'. Olhar na lente, pausa antes da frase final.",
+   "Gancho": "Na hora do desastre, ninguém lembra o procedimento de cabeça.",
+   "CTA": "Segue aqui — semana que vem é Data Guard e GoldenGate"
+  },
+  {
+   "Dia": 14,
+   "Semana": "Semana 2 — Backup e Recovery",
+   "Peça": "Post LinkedIn",
+   "Título": "Checklist de recuperação: o documento que vale ouro na hora do desastre",
+   "Roteiro — o que é falado": "Na hora do desastre, ninguém lembra o procedimento de cabeça. E é exatamente nessa hora que não dá para errar: o banco está fora do ar, o diretor está na sua mesa, e cada minuto custa dinheiro. O documento de recuperação é o que separa um restore de duas horas de um restore de oito. Ele tem que ter: onde estão os backups, qual é o comando do restore, qual é a ordem — controlfile, datafiles, archives — quanto tempo leva cada etapa, e quem precisa ser avisado. E o principal: ele precisa ser testado. Documento que nunca foi executado é ficção. A minha rotina é: escreve o procedimento, executa em homologação, mede o tempo de cada etapa, corrige o que falhou e deixa o documento onde todo mundo acha — não na cabeça de uma pessoa só. Porque o dia do desastre é o pior dia para descobrir que só uma pessoa sabia recuperar o banco. Fecha a semana de backup com isso: escreve o seu checklist hoje. Na semana que vem eu entro em Data Guard e GoldenGate.",
+   "Visual na tela": "Texto. Imagem opcional: o checklist de recuperação em formato de documento. Sem link no post.",
+   "Postura — como agir": "Tom: fechamento de semana — sério, com a lição final. Fecha apontando para a semana 3.",
+   "Gancho": "Na hora do desastre, ninguém lembra o procedimento de cabeça.",
+   "CTA": "Segue aqui — semana que vem é Data Guard e GoldenGate"
+  },
+  {
+   "Dia": 15,
+   "Semana": "Semana 3 — Data Guard e GoldenGate",
+   "Peça": "Short",
+   "Título": "Data Guard não substitui backup",
+   "Roteiro — o que é falado": "Data Guard não substitui backup. E eu vejo gente confundindo isso toda semana. Data Guard protege o banco contra a queda do site, do servidor, do storage. Mas tudo que acontece no primário acontece no standby também. Apagou a tabela errada? O standby apaga junto. Rodou um update sem where? Replica na hora. Corrupção lógica? Vai para o standby. Data Guard é alta disponibilidade. Backup é recuperação. São coisas diferentes. Quem só tem Data Guard não tem backup. Tem uma cópia do problema. Se você quer se proteger de erro humano, precisa de RMAN e de restore testado.",
+   "Visual na tela": "0–3s: overframe 'DATA GUARD NÃO É BACKUP'. 3–20s: animação 3JS: dois bancos lado a lado, primário e standby, com o redo fluindo entre eles; um erro (drop) sai do primário e chega no standby em vermelho. 20–40s: tela com SELECT de V$DATABASE mostrando DATABASE_ROLE dos dois lados. 40–55s: hyperframe 'alta disponibilidade x recuperação' com Data Guard de um lado e RMAN do outro. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom de alerta, sem drama. Enfatiza 'também' quando fala que o erro replica. Olhar na lente, teleprompter junto da câmera. Frase final pausada: 'Tem uma cópia do problema.'",
+   "Gancho": "Migrou e deu errado? Dá para voltar sem perder nada.",
+   "CTA": "Comenta se você já precisou voltar uma migração"
+  },
+  {
+   "Dia": 15,
+   "Semana": "Semana 3 — Data Guard e GoldenGate",
+   "Peça": "How-To",
+   "Título": "GoldenGate reverso: como voltar uma migração sem perder dados",
+   "Roteiro — o que é falado": "ABERTURA (0:00–0:30) — frase exata: 'Migração sem volta garantida não é migração. É aposta. Hoje eu te mostro como voltar sem perder um dado sequer.' Cold open de 15s: o caso da grande telecom — banco migrado, 3 a 4 horas rodando no destino, mais de 200 sistemas plugados, aplicação não subia na máquina nova — só o contexto, sem a história completa. BEAT 1 (0:30–2:30) — O que é replicação reversa: o GoldenGate que levou os dados para o destino agora lê do destino e devolve para a origem; Extract reverso no destino, Replicat reverso na origem; nada se apaga antes de garantir a volta. Comandos na tela: GGSCI> INFO ALL mostrando Extract e Replicat originais parados. Frase-chave: 'A volta se prepara antes da ida.' BEAT 2 (2:30–5:00) — Montar o reverso passo a passo: parar a aplicação e o Replicat no destino; criar o Extract reverso no destino com ADD EXTRACT extrev, TRANLOG, BEGIN na hora da virada; criar o Data Pump para levar a trail até a origem; criar o Replicat reverso na origem; subir os três e confirmar com INFO ALL e LAG. Comandos na tela: ADD EXTRACT extrev, TRANLOG, BEGIN <hora da virada>; ADD EXTRACT dpump, EXTTRAILSOURCE ./dirdat/lt, RMTTRAIL ./dirdat/rt; ADD REPLICAT reprev, EXTTRAIL ./dirdat/rt; START EXTRACT extrev; START REPLICAT reprev. Frase-chave: 'O Extract reverso lê do passado: tudo que foi feito no destino desde a virada.' BEAT 3 (5:00–7:30) — Validar antes de devolver a aplicação: LAG zerado nos dois lados, STATS REPLICAT comparando inserts, updates e deletes, contagem de linhas nas tabelas críticas origem e destino, checkpoint conferido com INFO REPLICAT reprev, SHOWCH. Frase-chave: 'Lag zero e contagem igual. Só aí a aplicação volta.' BEAT 4 (7:30–9:30) — A virada de volta e as armadilhas: devolver a aplicação para a origem, manter o reverso rodando até confirmar estabilidade, os três erros que derrubam o rollback — esquecer de parar o Replicat original, perder trail por falta de disco, e não ter TRANDATA nas tabelas. Comandos na tela: INFO TRANDATA e ADD SCHEMATRANDATA. Frase-chave: 'Rollback que não foi testado é promessa, não é plano.' FECHAMENTO (9:30–10:00) — frase exata: 'Migração que não tem volta não é projeto. É aposta. Configura o reverso antes da ida — e se a sua migração não tem plano de volta, me chama no DM.'",
+   "Visual na tela": "Abertura: Alexandre em tela cheia, overframe com o título. Beat 1: animação 3JS dos dois bancos com as setas invertendo de direção — ida e volta. Beat 2: tela real do GGSCI com os comandos ADD EXTRACT, ADD REPLICAT e START, cada comando destacado por hyperframe. Beat 3: tela com LAG zerado e STATS REPLICAT, contagens origem e destino lado a lado em hyperframes. Beat 4: hyperframe com os 3 erros de rollback. Fechamento: Alexandre em tela cheia, CTA na tela.",
+   "Postura — como agir": "Apresentador em pé ou sentado, câmera na altura dos olhos, teleprompter junto da lente. Tom de professor que já fez isso mil vezes: calmo, pausado nos pontos-chave, sem pressa. Não ler a tela — olhar para a câmera e só apontar para os destaques.",
+   "Gancho": "Migrou e deu errado? Dá para voltar sem perder nada.",
+   "CTA": "Comenta se você já precisou voltar uma migração"
+  },
+  {
+   "Dia": 15,
+   "Semana": "Semana 3 — Data Guard e GoldenGate",
+   "Peça": "Post LinkedIn",
+   "Título": "Migração com volta garantida: como funciona a replicação reversa",
+   "Roteiro — o que é falado": "Migrou e deu errado? Dá para voltar sem perder nada — se a volta foi preparada antes da ida. Migração com GoldenGate tem uma regra que eu não abro mão: antes de virar a aplicação para o destino, o caminho de volta já precisa existir. É a replicação reversa: um Extract no destino, que era o alvo, lendo tudo que acontece lá desde a virada, e um Replicat na origem devolvendo cada transação. Quando a máquina nova não serviu — e eu já vivi isso numa grande telecom, com mais de 200 sistemas plugados — a volta foi uma operação de rotina, não um desespero. O passo a passo é simples de descrever e trabalhoso de executar: parar a aplicação, parar o Replicat original, subir o Extract reverso a partir da hora da virada, levar a trail com o Data Pump, subir o Replicat reverso na origem e validar tudo antes de devolver a aplicação — lag zerado, contagens iguais, checkpoint conferido. Só aí a aplicação volta. O erro que eu mais vejo é tratar rollback como improviso: 'se der errado a gente vê'. Na hora do erro não dá para montar nada. Migração sem volta garantida não é migração. É aposta. Comenta se você já precisou voltar uma migração.",
+   "Visual na tela": "Post de texto com o gancho na primeira linha. Imagem de capa opcional: diagrama dos dois bancos com as setas de ida e volta da replicação. Sem link externo no post — link no primeiro comentário.",
+   "Postura — como agir": "Tom do texto: direto, técnico, sem enrolação. Primeira linha é o gancho. Frases curtas. Fecha com CTA de comentário.",
+   "Gancho": "Migrou e deu errado? Dá para voltar sem perder nada.",
+   "CTA": "Comenta se você já precisou voltar uma migração"
+  },
+  {
+   "Dia": 16,
+   "Semana": "Semana 3 — Data Guard e GoldenGate",
+   "Peça": "Short",
+   "Título": "Switchover não é failover",
+   "Roteiro — o que é falado": "Switchover não é failover. E confundir os dois custa caro. Switchover é planejado: você decide a hora, confere que não tem lag, e os papéis trocam — o primário vira standby, o standby vira primário. Zero perda de dado. Failover é emergência: o primário caiu, não tem volta, e o standby assume. Pode perder dado. Um é procedimento, o outro é resgate. Se o seu plano de desastre trata os dois como a mesma coisa, ele não é um plano. É um desejo. Testa o switchover antes de precisar dele. Failover não se testa na hora do incêndio.",
+   "Visual na tela": "0–3s: overframe 'SWITCHOVER NÃO É FAILOVER'. 3–20s: animação 3JS: dois bancos trocando de papel com calma (switchover, verde) vs um banco caindo e o outro assumindo no susto (failover, vermelho). 20–40s: tela do DGMGRL com SHOW CONFIGURATION. 40–55s: hyperframe 'planejado x emergência' com as duas colunas. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom de quem explica uma confusão que ouve toda semana. Calmo, didático. Enfatiza 'Zero perda' e 'Pode perder dado' com pausa entre as duas.",
+   "Gancho": "Confundir switchover com failover custa caro.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 16,
+   "Semana": "Semana 3 — Data Guard e GoldenGate",
+   "Peça": "Post LinkedIn",
+   "Título": "Switchover passo a passo: a virada sem susto",
+   "Roteiro — o que é falado": "Confundir switchover com failover custa caro. E eu vejo os dois sendo tratados como a mesma coisa. Switchover é planejado. Você escolhe a janela, confere o lag no V$DATAGUARD_STATS, garante que não tem gap de archive no V$ARCHIVE_GAP, e aí troca os papéis: o primário vira standby e o standby vira primário, sem perder um dado sequer. Com o broker é um comando só: SWITCHOVER TO no DGMGRL — ele verifica tudo, faz a troca e abre o novo primário. Failover é outra história: o primário caiu, não volta, e o standby assume no desespero. Pode perder dado. É resgate, não procedimento. A regra que eu sigo: switchover se testa em janela de manutenção, antes de precisar dele. Failover se testa em simulação, com o time inteiro sabendo o que vai acontecer. Nenhum dos dois se aprende na hora do incêndio. Segue aqui — amanhã eu falo do Active Data Guard.",
+   "Visual na tela": "Texto. Imagem opcional: diagrama da troca de papéis primário e standby. Sem link no post.",
+   "Postura — como agir": "Tom: direto, lista implícita de dois lados. Fecha com a regra prática.",
+   "Gancho": "Confundir switchover com failover custa caro.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 17,
+   "Semana": "Semana 3 — Data Guard e GoldenGate",
+   "Peça": "Short",
+   "Título": "Active Data Guard vale a pena?",
+   "Roteiro — o que é falado": "Active Data Guard vale a pena? Depende do que você precisa. Ele deixa o standby aberto para consulta enquanto aplica o redo em tempo real. Relatórios pesados saem do primário e vão para o standby. O primário respira. Mas tem preço: é licenciamento à parte, e o standby continua sendo standby — não vira banco de escrita. Se o seu primário sofre com relatório, vale. Se você só quer alta disponibilidade, o Data Guard padrão já resolve. Não compra recurso por moda. Compra por dor. Pergunta antes: o que está doendo hoje, relatório ou disponibilidade?",
+   "Visual na tela": "0–3s: overframe 'ACTIVE DATA GUARD VALE A PENA?'. 3–20s: animação 3JS: relatórios pesados saindo do primário e indo para o standby, primário respirando. 20–40s: tela com SELECT de V$DATAGUARD_STATS mostrando as linhas apply lag e transport lag. 40–55s: hyperframe 'vale x não vale' com os dois cenários. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom de resposta direta a uma pergunta que ouve sempre. Sem vender nada — pesa os dois lados. Frase final pausada: 'Compra por dor.'",
+   "Gancho": "Já vi virada de Data Guard perder dado. Hoje faço em 1 minuto.",
+   "CTA": "Comenta sua experiência com Data Guard"
+  },
+  {
+   "Dia": 17,
+   "Semana": "Semana 3 — Data Guard e GoldenGate",
+   "Peça": "How-To",
+   "Título": "Data Guard: de perda de dados no 10g a switchover de 1 minuto",
+   "Roteiro — o que é falado": "ABERTURA (0:00–0:30) — frase exata: 'Já vi virada de Data Guard perder dado. Hoje eu faço a mesma virada em um minuto. O que mudou foi método — e o broker.' Cold open de 15s: o Data Guard do 10g — RAC em raw device, virada manual, dado perdido — só o contexto. BEAT 1 (0:30–2:30) — O que o Data Guard realmente é: standby físico, redo transportado e aplicado, os três modos de proteção — Maximum Performance, Maximum Availability, Maximum Protection — e o que cada um custa. Comandos na tela: SELECT DATABASE_ROLE, PROTECTION_MODE FROM V$DATABASE; e o parâmetro LOG_ARCHIVE_DEST_2. Frase-chave: 'Data Guard não é backup. É cópia viva do banco.' BEAT 2 (2:30–5:00) — O que mudou do 10g para cá: do recover manual com ALTER DATABASE RECOVER MANAGED STANDBY DATABASE para o broker; o que o DGMGRL verifica antes de trocar — SHOW CONFIGURATION, SHOW DATABASE, VALIDATE DATABASE. Comandos na tela: DGMGRL> SHOW CONFIGURATION; SHOW DATABASE VERBOSE; VALIDATE DATABASE. Frase-chave: 'O broker não deixa você trocar o que não está pronto.' BEAT 3 (5:00–7:30) — O switchover de 1 minuto na tela: conferir lag zero em V$DATAGUARD_STATS, checar gap em V$ARCHIVE_GAP, rodar SWITCHOVER TO no DGMGRL e ver os papéis trocarem; o que observar em V$MANAGED_STANDBY durante a troca. Frase-chave: 'Lag zero, gap zero, aí troca.' BEAT 4 (7:30–9:30) — Active Data Guard e os erros que eu mais vejo: standby aberto para consulta com real-time apply; os três erros — nunca validar, não monitorar lag, e achar que Data Guard dispensa backup. Comandos na tela: SELECT NAME, VALUE FROM V$DATAGUARD_STATS; Frase-chave: 'Data Guard que ninguém monitora é Data Guard que falha na hora que você precisa.' FECHAMENTO (9:30–10:00) — frase exata: 'Data Guard bom é o que você testa antes de precisar. Amanhã eu te mostro quando usar GoldenGate e quando usar Data Guard. E se o seu Data Guard nunca passou por um switchover de verdade, me chama no DM.'",
+   "Visual na tela": "Abertura: Alexandre em tela cheia. Beat 1: animação 3JS do fluxo redo primário → standby, com os três modos de proteção em hyperframes. Beat 2: tela do DGMGRL com SHOW CONFIGURATION e VALIDATE DATABASE. Beat 3: tela real do switchover acontecendo, V$DATAGUARD_STATS com lag zero e V$MANAGED_STANDBY durante a troca. Beat 4: hyperframe com os 3 erros mais comuns. Fechamento: Alexandre em tela cheia, CTA na tela.",
+   "Postura — como agir": "Apresentador em pé ou sentado, câmera na altura dos olhos, teleprompter junto da lente. Tom de professor que já fez isso mil vezes: calmo, pausado nos pontos-chave, sem pressa. Não ler a tela — olhar para a câmera e só apontar para os destaques.",
+   "Gancho": "Já vi virada de Data Guard perder dado. Hoje faço em 1 minuto.",
+   "CTA": "Comenta sua experiência com Data Guard"
+  },
+  {
+   "Dia": 17,
+   "Semana": "Semana 3 — Data Guard e GoldenGate",
+   "Peça": "Post LinkedIn",
+   "Título": "O que ninguém te conta sobre Data Guard",
+   "Roteiro — o que é falado": "Data Guard não é backup. É a primeira coisa que ninguém te conta. A segunda é que ele só funciona se alguém olhar para ele. Data Guard é uma cópia viva do banco: o redo do primário é transportado e aplicado no standby, em tempo real. Se o primário cai, o standby assume — com switchover planejado em cerca de um minuto, pelo broker, sem perder dado. Mas tem três verdades que eu aprendi na prática. Primeira: erro lógico replica junto — drop, update sem where, corrupção. O standby copia o problema. Segunda: lag que ninguém monitora vira perda de dado na hora da virada. Terceira: Data Guard que nunca passou por um switchover de verdade não é alta disponibilidade, é esperança. O que eu faço em todo ambiente: valido com VALIDATE DATABASE, monitoro o lag no V$DATAGUARD_STATS e testo o switchover em janela de manutenção. Data Guard bom é o que você testa antes de precisar. Comenta sua experiência com Data Guard.",
+   "Visual na tela": "Texto com o gancho na primeira linha. Imagem opcional: print do V$DATAGUARD_STATS com o lag zerado. Sem link no post.",
+   "Postura — como agir": "Tom: três verdades, uma por uma. Direto, sem enrolação.",
+   "Gancho": "Já vi virada de Data Guard perder dado. Hoje faço em 1 minuto.",
+   "CTA": "Comenta sua experiência com Data Guard"
+  },
+  {
+   "Dia": 18,
+   "Semana": "Semana 3 — Data Guard e GoldenGate",
+   "Peça": "Short",
+   "Título": "GoldenGate vs Data Guard: qual usar?",
+   "Roteiro — o que é falado": "GoldenGate ou Data Guard? A pergunta errada é 'qual é melhor'. A certa é 'para que você precisa'. Data Guard copia o banco inteiro, físico, por redo. É para alta disponibilidade e desastre. GoldenGate replica tabela por tabela, lógico, e vai para onde você quiser — outro banco, outra versão, até outro tipo de banco. Precisa de cópia idêntica do banco inteiro para assumir se o primário cair? Data Guard. Precisa replicar só algumas tabelas, migrar sem parar, ou mandar dado para outro sistema? GoldenGate. Não escolhe por moda. Escolhe pela dor.",
+   "Visual na tela": "0–3s: overframe 'GOLDENGATE OU DATA GUARD?'. 3–20s: animação 3JS comparando os dois: Data Guard como espelho do banco inteiro, GoldenGate como tubos levando tabelas para vários destinos. 20–40s: tela com as 3 perguntas em hyperframes, uma de cada vez. 40–55s: hyperframe 'cópia idêntica x replicação seletiva'. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom de quem responde uma pergunta de entrevista. Calmo, sem tomar lado. Enfatiza 'Escolhe pela dor.'",
+   "Gancho": "A pergunta errada é 'qual é melhor'. A certa é 'para que você precisa'.",
+   "CTA": "Comenta qual você usa aí"
+  },
+  {
+   "Dia": 18,
+   "Semana": "Semana 3 — Data Guard e GoldenGate",
+   "Peça": "Post LinkedIn",
+   "Título": "GoldenGate ou Data Guard? A decisão em 3 perguntas",
+   "Roteiro — o que é falado": "A pergunta errada é 'qual é melhor, GoldenGate ou Data Guard'. A certa é 'para que você precisa'. São ferramentas diferentes. Data Guard copia o banco inteiro, físico, por redo. É alta disponibilidade e recuperação de desastre: o standby é uma cópia exata do primário, pronta para assumir. GoldenGate replica tabela por tabela, de forma lógica. Vai para outro banco, outra versão, outra plataforma — até para um banco de outro fabricante. A decisão cabe em três perguntas. Primeira: precisa de uma cópia idêntica do banco inteiro para assumir se o primário cair? Data Guard. Segunda: precisa replicar só algumas tabelas, migrar sem parar produção, ou mandar dado para outro sistema? GoldenGate. Terceira: precisa transformar o dado no caminho? Só o GoldenGate faz isso. Na prática, muito ambiente tem os dois — e o erro é usar um para o trabalho do outro. Escolhe pela dor, não pela moda. Comenta qual você usa aí.",
+   "Visual na tela": "Texto em lista numerada (1, 2, 3) com as três perguntas. Sem link no post.",
+   "Postura — como agir": "Tom: decisão prática, pergunta por pergunta. Fecha com a frase de efeito.",
+   "Gancho": "A pergunta errada é 'qual é melhor'. A certa é 'para que você precisa'.",
+   "CTA": "Comenta qual você usa aí"
+  },
+  {
+   "Dia": 19,
+   "Semana": "Semana 3 — Data Guard e GoldenGate",
+   "Peça": "Short",
+   "Título": "GoldenGate parou, e agora?",
+   "Roteiro — o que é falado": "GoldenGate parou, e agora? Primeiro: não reinicia no susto. Abre o GGSCI e roda INFO ALL. Se o Extract ou o Replicat está ABENDED, roda VIEW REPORT e lê o final — o erro está lá. Depois olha o LAG: se o Extract está parado no mesmo checkpoint há horas, pode ser uma transação aberta segurando tudo. Ou disco de trail cheio. Ou archive apagado antes do Extract ler. Acha a causa, resolve a causa, aí sim dá START. Reiniciar sem saber por que parou é pedir para parar de novo — no pior momento.",
+   "Visual na tela": "0–3s: overframe 'GOLDENGATE PAROU'. 3–20s: animação 3JS do fluxo Extract → trail → Replicat com o ponto de parada piscando em vermelho. 20–40s: tela real do GGSCI com INFO ALL mostrando ABENDED e VIEW REPORT com o erro no final. 40–55s: hyperframe com as três causas possíveis. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom de instrução de emergência, calmo e firme. 'Não reinicia no susto' dita como ordem de quem já viu o estrago. Gestos contidos.",
+   "Gancho": "Replicação com lag é bomba-relógio.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 19,
+   "Semana": "Semana 3 — Data Guard e GoldenGate",
+   "Peça": "Post LinkedIn",
+   "Título": "Lag em replicação: como diagnosticar e resolver",
+   "Roteiro — o que é falado": "Replicação com lag é bomba-relógio. E lag não se resolve reiniciando — se resolve achando a causa. O diagnóstico começa no GGSCI: INFO ALL para ver o status, LAG EXTRACT e LAG REPLICAT para medir o atraso, e VIEW REPORT para ler o erro no final do relatório. Depois vem a pergunta certa: onde o dado está parado? Se o Extract está preso no mesmo checkpoint, pode ser uma transação aberta segurando tudo — o Extract não passa do SCN da transação mais antiga em aberto. Se o Replicat está lento, pode ser falta de índice na tabela destino, ou um batch pesado travando a aplicação. E tem o clássico: disco de trail cheio, ou archive apagado antes do Extract ler. Cada causa tem um conserto diferente. Reiniciar sem diagnosticar só zera o sintoma — e o lag volta. O que eu monitoro em todo ambiente: lag dos dois lados, espaço de trail, e transação longa aberta. Segue aqui.",
+   "Visual na tela": "Texto. Imagem opcional: print do GGSCI com INFO ALL e LAG. Sem link no post.",
+   "Postura — como agir": "Tom: método de diagnóstico, passo a passo. Fecha com o que monitorar.",
+   "Gancho": "Replicação com lag é bomba-relógio.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 20,
+   "Semana": "Semana 3 — Data Guard e GoldenGate",
+   "Peça": "Short",
+   "Título": "GoldenGate replicando de um nó que não existe mais",
+   "Roteiro — o que é falado": "Seus dados somem na replicação e você não sabe por quê? Pode ser um nó fantasma. Já vivi isso numa empresa que fabrica monitores: o banco de origem era um RAC de três nós, e um dia alguém desativou um nó sem avisar ninguém. O GoldenGate continuava replicando como se os três existissem. O dado que chegava pelo terceiro nó se perdia no caminho. A correção foi simples: configurar o GoldenGate para replicar só dos dois nós que existiam, e validar contagem origem e destino. Numa migração, o maior risco não é a tecnologia que você conhece. É a mudança que ninguém te contou.",
+   "Visual na tela": "0–3s: overframe 'NÓ FANTASMA'. 3–20s: animação 3JS: RAC de três nós, um nó apagando, e o dado do terceiro nó se perdendo no caminho para o destino. 20–40s: tela com GV$INSTANCE e V$LOG mostrando as instâncias e threads ativas. 40–55s: hyperframe 'três nós no papel, dois na prática'. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom de alerta, com o peso de quem viveu o caso. Cold open curto, depois vai direto ao diagnóstico. Frase final pausada: 'É a mudança que ninguém te contou.'",
+   "Gancho": "Seus dados somem na replicação e você não sabe por quê? Pode ser um nó fantasma.",
+   "CTA": "Comenta se já viu replicação perder dado"
+  },
+  {
+   "Dia": 20,
+   "Semana": "Semana 3 — Data Guard e GoldenGate",
+   "Peça": "Post LinkedIn",
+   "Título": "Como fixar os nós do GoldenGate e validar a replicação",
+   "Roteiro — o que é falado": "Seus dados somem na replicação e você não sabe por quê? Pode ser um nó fantasma. O caso foi numa empresa que fabrica monitores: origem num RAC de três nós, em Windows, migrando o Siebel para duas versões acima. Na virada, os dados ficaram inconsistentes e as chaves começaram a estourar. A causa: um nó tinha sido desativado sem ninguém me avisar, e o GoldenGate continuava replicando como se três nós existissem. O dado do terceiro nó se perdia no caminho. O diagnóstico é direto: confere as instâncias ativas no GV$INSTANCE, confere as threads de redo no V$LOG, e cruza com o checkpoint do Extract no GGSCI — INFO EXTRACT e LAG mostram até onde ele leu e de qual thread. A correção: recriar o Extract apontando só para os dois nós ativos e validar tudo antes de virar de novo — contagem de linhas nas tabelas críticas, STATS REPLICAT, lag zerado. A migração foi refeita e deu certo. Numa migração, o maior risco não é a tecnologia que você conhece. É a mudança que ninguém te contou. Comenta se já viu replicação perder dado.",
+   "Visual na tela": "Texto com o gancho na primeira linha. Imagem opcional: diagrama do RAC com o nó desativado destacado. Sem link no post.",
+   "Postura — como agir": "Tom: caso real como matéria-prima técnica, não como história. O caso ocupa um parágrafo; o resto é diagnóstico e correção.",
+   "Gancho": "Seus dados somem na replicação e você não sabe por quê? Pode ser um nó fantasma.",
+   "CTA": "Comenta se já viu replicação perder dado"
+  },
+  {
+   "Dia": 21,
+   "Semana": "Semana 3 — Data Guard e GoldenGate",
+   "Peça": "Short",
+   "Título": "Migração zero downtime: o que precisa estar pronto antes",
+   "Roteiro — o que é falado": "Migração zero downtime não é sorte. É checklist. Antes de virar qualquer coisa, confere: supplemental log ligado no banco, TRANDATA em todas as tabelas, Extract e Replicat rodando com lag zero, checkpoint table criada, espaço de trail com folga, e o plano de volta testado. Se um item falha, a migração não começa. Zero downtime não é o GoldenGate trabalhando. É tudo que foi preparado antes dele trabalhar. Quem pula o checklist descobre o problema na virada — e na virada já é tarde. Imprime o checklist. Marca um por um. Só vira quando tudo estiver verde.",
+   "Visual na tela": "0–3s: overframe 'CHECKLIST ZERO DOWNTIME'. 3–20s: animação 3JS: checklist com os itens sendo marcados um por um. 20–40s: tela com os comandos de verificação — ALTER DATABASE ADD SUPPLEMENTAL LOG DATA, INFO TRANDATA, LAG. 40–55s: hyperframe com os 8 itens. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom de checklist de voo: firme, item por item, sem pressa. Enfatiza 'Se um item falha, a migração não começa.'",
+   "Gancho": "Zero downtime não é sorte. É checklist.",
+   "CTA": "Chama no DM para um diagnóstico de migração"
+  },
+  {
+   "Dia": 21,
+   "Semana": "Semana 3 — Data Guard e GoldenGate",
+   "Peça": "Post LinkedIn",
+   "Título": "Checklist de migração zero downtime",
+   "Roteiro — o que é falado": "Zero downtime não é sorte. É checklist. Antes de qualquer migração com GoldenGate, eu confiro oito itens — e se um falha, a migração não começa. Um: supplemental log ligado no banco de origem. Dois: TRANDATA em todas as tabelas que vão replicar. Três: Extract e Replicat rodando, com lag zerado. Quatro: checkpoint table criada. Cinco: espaço de trail com folga para o volume da virada. Seis: plano de volta montado e testado — a replicação reversa pronta antes da ida. Sete: ensaio da virada feito em ambiente de teste. Oito: contagem de linhas e validação combinadas com o dono do dado. Zero downtime não é o GoldenGate trabalhando. É tudo que foi preparado antes dele trabalhar. Quem pula o checklist descobre o problema na virada — e na virada já é tarde. Migração boa é a que ninguém percebe que aconteceu. O usuário continua trabalhando e nem percebe que o banco trocou de lugar. Chama no DM para um diagnóstico de migração.",
+   "Visual na tela": "Texto em lista numerada (1 a 8) com o checklist. Imagem opcional: o checklist como imagem para salvar. Sem link no post.",
+   "Postura — como agir": "Tom: lista direta, sem adjetivos. Fecha com o CTA de DM.",
+   "Gancho": "Zero downtime não é sorte. É checklist.",
+   "CTA": "Chama no DM para um diagnóstico de migração"
+  },
+  {
+   "Dia": 22,
+   "Semana": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Peça": "Short",
+   "Título": "Upgrade não é só clicar Next",
+   "Roteiro — o que é falado": "Upgrade não é só clicar Next. Já vi upgrade quebrar aplicação, quebrar query, quebrar o dia inteiro de uma empresa — e o banco estava 'certo'. O erro é o mesmo: ninguém testou o plano de volta. Antes de qualquer upgrade, testa o restore, testa o rollback, deixa o fallback pronto. Pre-upgrade check com o preupgrade.jar, valida o que vai quebrar, e só então agenda a janela. Upgrade sem fallback é aposta, não é projeto. E aposta com banco de produção é coisa que você faz uma vez na carreira — se tiver sorte. Comenta para qual versão você vai migrar.",
+   "Visual na tela": "0–3s: overframe 'UPGRADE NÃO É SÓ CLICAR NEXT' + Alexandre em card vertical ao lado. 3–20s: animação 3JS do caminho do upgrade com a seta de volta (fallback) destacada. 20–40s: tela real do terminal com a saída do preupgrade.jar e o fixups. 40–55s: hyperframe com o checklist: restore testado, rollback pronto, fallback ensaiado. 55–60s: Alexandre em tela cheia, CTA.",
+   "Postura — como agir": "Tom sério, sem drama. Olhar na lente, teleprompter junto da câmera. Enfatiza 'não é projeto' e 'aposta com banco de produção' com pausa. Gestos contidos.",
+   "Gancho": "Upgrade sem fallback é aposta, não projeto.",
+   "CTA": "Comenta para qual versão você vai migrar"
+  },
+  {
+   "Dia": 22,
+   "Semana": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Peça": "How-To",
+   "Título": "Upgrade Oracle 19c: o checklist completo",
+   "Roteiro — o que é falado": "ABERTURA (0:00–0:30) — frase exata: 'Upgrade não é um botão. É um projeto — e todo projeto de upgrade tem um plano de volta.' Cold open de 15s: um upgrade que terminou 'com sucesso' e quebrou a aplicação no dia seguinte. BEAT 1 (0:30–2:30) — Antes de tudo: inventário e pré-requisitos — versão de origem, compatibilidade, preupgrade.jar rodando com antecedência, preupgrade_fixups.sql aplicado, espaço em disco e backup testado. Mostrar na tela a saída do preupgrade.jar. BEAT 2 (2:30–5:00) — O plano de volta: restore point garantido com flashback (CREATE RESTORE POINT ... GUARANTEE FLASHBACK DATABASE), backup RMAN testado com restore de verdade, e as opções de fallback — standby pronto para virar primário ou replicação reversa. BEAT 3 (5:00–7:30) — Execução: DBUA versus upgrade manual com dbupgrade e catctl.pl, e o AutoUpgrade como terceira opção. Mostrar o log rodando e onde acompanhar o progresso. BEAT 4 (7:30–9:30) — Pós-upgrade: validação — objetos inválidos e o utlrp.sql, dba_registry, estatísticas com DBMS_STATS, e testes de aplicação antes de liberar o ambiente. O que fazer se algo quebrar: flashback para o restore point. FECHAMENTO (9:30–10:00) — frase exata: 'Upgrade bem feito é o que ninguém percebe. Upgrade sem plano de volta é o que todo mundo lembra. Na quinta eu te mostro a arquitetura OCI — e o que muda de verdade.'",
+   "Visual na tela": "Abertura: Alexandre em tela cheia, overframe com o título. Beat 1: tela real do terminal com o preupgrade.jar rodando e o relatório de pré-requisitos. Beat 2: animação 3JS das três opções de volta — flashback com restore point, standby, backup testado. Beat 3: tela do terminal com o dbupgrade e o catctl.pl executando e o log. Beat 4: tela com a validação pós-upgrade (objetos inválidos, dba_registry, estatísticas, testes de aplicação). Fechamento: Alexandre em tela cheia, CTA na tela.",
+   "Postura — como agir": "Apresentador em pé ou sentado, câmera na altura dos olhos, teleprompter junto da lente. Tom de professor que já fez isso mil vezes: calmo, pausado nos pontos-chave, sem pressa. Não ler a tela — olhar para a câmera e só apontar para os destaques.",
+   "Gancho": "Upgrade sem fallback é aposta, não projeto.",
+   "CTA": "Comenta para qual versão você vai migrar"
+  },
+  {
+   "Dia": 22,
+   "Semana": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Peça": "Post LinkedIn",
+   "Título": "O maior erro em upgrade de banco de dados",
+   "Roteiro — o que é falado": "O maior erro em upgrade de banco de dados não é técnico. É não ter plano de volta. Já vi upgrade que terminou 'com sucesso' e quebrou a aplicação no dia seguinte: query que mudou de plano, função que mudou de comportamento, relatório que parou de fechar. O banco subiu. O negócio não. O que separa o upgrade que ninguém percebe do upgrade que vira incidente é o que acontece antes da janela: inventário completo da versão de origem, preupgrade.jar rodando com antecedência, os fixups aplicados, backup testado com restore de verdade — não só backup concluído — e um fallback que já foi ensaiado. Flashback com restore point garantido, ou um standby pronto para virar primário. E depois da janela: validação de objetos inválidos, estatísticas atualizadas, testes de aplicação antes de liberar o ambiente. Upgrade é projeto. E projeto de upgrade sem volta garantida é aposta. Se você está planejando um upgrade agora, comenta para qual versão você vai migrar.",
+   "Visual na tela": "Post de texto com o gancho na primeira linha. Imagem de capa opcional: checklist de upgrade com o item 'plano de volta' destacado. Sem link externo no post — link no primeiro comentário.",
+   "Postura — como agir": "Tom do texto: direto, técnico, sem enrolação. Primeira linha é o gancho. Frases curtas. Fecha com CTA de comentário.",
+   "Gancho": "Upgrade sem fallback é aposta, não projeto.",
+   "CTA": "Comenta para qual versão você vai migrar"
+  },
+  {
+   "Dia": 23,
+   "Semana": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Peça": "Short",
+   "Título": "AutoUpgrade mudou tudo",
+   "Roteiro — o que é falado": "O AutoUpgrade mudou o upgrade de banco de dados. Antes, era DBUA, script manual, catupgrd, e torcer para não faltar nada. Hoje o AutoUpgrade faz a análise, aplica os fixups, executa o upgrade e gera o relatório — tudo em um comando. E se ele parar no meio, você precisa saber onde parou — e por quê. Mas ele não pensa por você. Ele não testa a aplicação, não valida o plano de volta, não sabe se a sua query crítica vai mudar de plano. AutoUpgrade é ferramenta, não é decisão. Usa ele — mas o checklist continua sendo seu. Segue aqui.",
+   "Visual na tela": "0–3s: overframe 'AUTOUPGRADE MUDOU TUDO'. 3–20s: animação 3JS comparando o fluxo antigo (DBUA, script manual, catupgrd) com o fluxo do AutoUpgrade (analyze → deploy). 20–40s: tela real do terminal com o comando java -jar autoupgrade.jar -mode analyze e o relatório gerado. 40–55s: hyperframe 'ferramenta x decisão'. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom de quem apresenta uma ferramenta que mudou o jogo — e um aviso. Enfatiza 'não pensa por você' com pausa. Olhar na lente.",
+   "Gancho": "O AutoUpgrade facilita — mas não pensa por você.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 23,
+   "Semana": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Peça": "Post LinkedIn",
+   "Título": "AutoUpgrade na prática: o que validar antes",
+   "Roteiro — o que é falado": "O AutoUpgrade é a melhor ferramenta de upgrade que o fabricante já entregou. Ele analisa o ambiente, aplica os fixups, executa o upgrade e entrega um relatório completo — tudo com um comando. Mas ele não pensa por você. Antes de rodar o deploy, valida três coisas: primeiro, o relatório do analyze — ele mostra tudo que vai quebrar, e é ali que você resolve antes da janela. Segundo, o plano de volta: backup testado, restore point garantido, e alguém que saiba voltar. Terceiro, a aplicação: o AutoUpgrade não testa query crítica, não valida relatório, não sabe se o plano de execução mudou. Na minha rotina, o analyze roda semanas antes da janela. Os fixups que ele aponta viram tarefas, não surpresas. E o deploy só acontece quando o relatório está limpo e o fallback está ensaiado. A ferramenta executa. A decisão é sua. E a decisão se toma antes da janela, não durante. O AutoUpgrade facilita — mas não pensa por você.",
+   "Visual na tela": "Texto com os três itens numerados (analyze, plano de volta, aplicação). Imagem opcional: print do relatório do analyze. Sem link no post.",
+   "Postura — como agir": "Tom: instrutivo, três itens claros. Fecha com a frase de efeito.",
+   "Gancho": "O AutoUpgrade facilita — mas não pensa por você.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 24,
+   "Semana": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Peça": "Short",
+   "Título": "Upgrade impossível? Cria uma máquina no meio do caminho",
+   "Roteiro — o que é falado": "Já fiz uma migração em que o upgrade direto era impossível: nuvem antiga, versão incompatível, binário diferente. A solução foi criar uma máquina no meio do caminho. Migrei para ela, fiz o upgrade lá — Oracle 9 para 11 — e só então mandei para o Exadata na nuvem nova. O GoldenGate segurou a replicação o tempo todo, zero downtime, cliente trabalhando sem parar. E o cliente testava o destino quando queria: voltava o banco para o passado, liberava para testar, voltava de novo e reaplicava os logs. Sem perder consistência. Versão incompatível não é fim de migração. É meio do caminho. Comenta se sua migração travou em versão.",
+   "Visual na tela": "0–3s: overframe 'UPGRADE IMPOSSÍVEL?'. 3–25s: animação 3JS da arquitetura — nuvem antiga (Classic) → máquina intermediária (upgrade 9 para 11) → Exadata X8 na OCI, com o GoldenGate replicando entre elas. 25–45s: tela com o status da replicação e o teste de snapshot. 45–55s: hyperframe 'versão incompatível → meio do caminho'. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom de quem conta a solução, não o problema. Ritmo firme na arquitetura: 'máquina no meio do caminho' é a frase-chave, dita pausadamente. Olhar na lente.",
+   "Gancho": "Versão incompatível não é fim de migração. É meio do caminho.",
+   "CTA": "Comenta se sua migração travou em versão"
+  },
+  {
+   "Dia": 24,
+   "Semana": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Peça": "Post LinkedIn",
+   "Título": "Migração de nuvem com zero downtime: Classic para OCI",
+   "Roteiro — o que é falado": "Quando a migração parece impossível, o problema quase nunca é a nuvem. É o caminho. Numa migração que eu fiz, o banco estava na nuvem antiga, a Classic, e precisava ir para a OCI — mas nada era compatível: binário diferente, versão de banco diferente, upgrade direto impossível. A solução foi criar uma máquina no meio do caminho. Primeiro migramos para ela, fizemos o upgrade lá — Oracle 9 para 11 — e só então mandamos para um Exadata X8 na nuvem nova. O GoldenGate segurou a replicação o tempo todo, então o cliente continuou trabalhando na origem sem parar: zero downtime. E o cliente testava o destino quando queria — a gente chamava de snapshot: voltava o banco para o passado, liberava para ele testar, voltava de novo e reaplicava os logs. Sem perder consistência. De quebra, o export-import refez índices, tabelas e estatísticas, e o banco começou a voar. Versão incompatível não é fim de migração. É meio do caminho. Comenta se sua migração travou em versão.",
+   "Visual na tela": "Texto. Imagem de capa opcional: diagrama da arquitetura com a máquina intermediária (Classic → intermediária → OCI). Sem link no post.",
+   "Postura — como agir": "Tom do texto: a arquitetura em primeiro lugar, o caso só como prova. Frases curtas. Fecha com CTA de comentário.",
+   "Gancho": "Versão incompatível não é fim de migração. É meio do caminho.",
+   "CTA": "Comenta se sua migração travou em versão"
+  },
+  {
+   "Dia": 25,
+   "Semana": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Peça": "Short",
+   "Título": "OCI reduz custos?",
+   "Roteiro — o que é falado": "OCI reduz custos? Depende. Nuvem não é mais barata por mágica — é mais barata com arquitetura certa. Já vi migração para a nuvem que ficou mais cara que o on-premises, porque levaram o problema junto: banco mal configurado, sem compressão, sem particionamento, pagando por recurso que ninguém usa. Antes de migrar, resolve o banco. Depois escolhe o serviço certo: DBCS, Exadata Cloud, Autonomous. E mede: custo por transação, não custo por mês. Nuvem não é mais barata por mágica. É mais barata com arquitetura certa. Chama no DM para avaliar sua arquitetura.",
+   "Visual na tela": "0–3s: overframe 'OCI REDUZ CUSTOS?'. 3–20s: animação 3JS: barras de custo on-premises vs nuvem com o problema levado junto. 20–40s: tela do console OCI com os serviços DBCS, Exadata Cloud e Autonomous lado a lado. 40–55s: hyperframe 'custo por transação, não por mês'. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom de quem desmonta um mito com calma. Enfatiza 'não é mais barata por mágica' nas duas ocorrências. Gestos contidos.",
+   "Gancho": "Nuvem não é mais barata por mágica. É mais barata com arquitetura certa.",
+   "CTA": "Chama no DM para avaliar sua arquitetura"
+  },
+  {
+   "Dia": 25,
+   "Semana": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Peça": "How-To",
+   "Título": "Arquitetura OCI para banco de dados: o que muda de verdade",
+   "Roteiro — o que é falado": "ABERTURA (0:00–0:30) — frase exata: 'Nuvem não é mais barata por mágica. É mais barata com arquitetura certa — e é isso que eu vou te mostrar.' Cold open de 15s: uma migração para a nuvem que ficou mais cara que o on-premises porque o problema foi junto. BEAT 1 (0:30–2:30) — O que muda na OCI: DBCS para quem quer controle, Exadata Cloud Service para carga pesada, Autonomous Database para quem quer o fabricante cuidando de patching e tuning básico. O que é gerenciado e o que continua sendo seu: backup, performance, arquitetura. BEAT 2 (2:30–5:00) — Antes de migrar: resolver o banco primeiro — compressão, particionamento, estatísticas, Top SQL. O que levar e o que deixar: sizing pelo que o banco precisa, não pela máquina antiga, e o erro de dimensionar por vCPU sem olhar IOPS. BEAT 3 (5:00–7:30) — A arquitetura na tela: VCN, subnets, DB System, storage e backup para Object Storage; alta disponibilidade com Data Guard na OCI. Mostrar o console e o OCI CLI listando os sistemas de banco. BEAT 4 (7:30–9:30) — Custo: como medir — custo por transação, Autonomous com auto-scaling, e o que desliga quando não usa. Referência rápida ao caso da primeira migração Siebel para OCI que eu participei: o custo só fez sentido depois do banco arrumado. FECHAMENTO (9:30–10:00) — frase exata: 'Migração para a nuvem não é mudança de endereço. É mudança de arquitetura. E se você quer que eu olhe a sua, me chama no DM.'",
+   "Visual na tela": "Abertura: Alexandre em tela cheia. Beat 1: hyperframes com os três serviços (DBCS, Exadata Cloud, Autonomous) e quando usar cada um. Beat 2: tela com o Top SQL e a compressão antes da migração. Beat 3: animação 3JS da arquitetura na OCI — VCN, DB System, Object Storage, Data Guard — e tela do OCI CLI. Beat 4: gráfico de custo por transação e a referência ao caso da primeira migração Siebel para OCI. Fechamento: Alexandre, CTA.",
+   "Postura — como agir": "Mesma postura do how-to do dia 22. No beat 2, tom mais duro: 'resolve o banco primeiro' é ordem, não sugestão.",
+   "Gancho": "Nuvem não é mais barata por mágica. É mais barata com arquitetura certa.",
+   "CTA": "Chama no DM para avaliar sua arquitetura"
+  },
+  {
+   "Dia": 25,
+   "Semana": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Peça": "Post LinkedIn",
+   "Título": "Vale a pena migrar para OCI?",
+   "Roteiro — o que é falado": "Vale a pena migrar para OCI? A resposta certa é: depende do que você mede. Nuvem não é mais barata por mágica. Já vi migração que ficou mais cara que o on-premises — porque o problema foi junto: banco mal configurado, sem compressão, pagando por recurso que ninguém usa. O que muda de verdade na OCI é a arquitetura: DBCS para quem quer controle, Exadata Cloud para carga pesada, Autonomous para quem quer o fabricante cuidando de patching e tuning básico. Mas nenhum deles resolve banco mal configurado. Antes de migrar, resolve o banco: compressão, particionamento, estatísticas, Top SQL. Depois escolhe o serviço e dimensiona pelo que o banco precisa — não pela máquina antiga. E mede custo por transação, não por mês. Quando a arquitetura está certa, a nuvem é mais barata. Quando não está, é só o mesmo problema com outro endereço. Migração não é mudança de endereço. É mudança de arquitetura. Chama no DM para avaliar sua arquitetura.",
+   "Visual na tela": "Texto. Imagem opcional: comparação DBCS x Exadata Cloud x Autonomous. Sem link no post.",
+   "Postura — como agir": "Tom: direto, mito x realidade. Fecha com CTA de DM.",
+   "Gancho": "Nuvem não é mais barata por mágica. É mais barata com arquitetura certa.",
+   "CTA": "Chama no DM para avaliar sua arquitetura"
+  },
+  {
+   "Dia": 26,
+   "Semana": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Peça": "Short",
+   "Título": "Exadata é realmente mais rápida?",
+   "Roteiro — o que é falado": "Exadata é realmente mais rápida? Sim — se você usa o que ela tem de diferente. O Exadata não é só hardware caro: são as células fazendo o trabalho pesado — Smart Scan, Cell Offload, storage indexes. Mas se o seu SQL é ruim, o Exadata só vai executar o SQL ruim mais rápido. E se o banco está mal configurado, ele amplifica o problema que já existe. Antes de culpar a máquina, olha o AWR, o Top SQL, o plano. Exadata resolve problema de plataforma. Não resolve problema de configuração. Comenta se você usa Exadata.",
+   "Visual na tela": "0–3s: overframe 'EXADATA É REALMENTE MAIS RÁPIDA?'. 3–20s: animação 3JS: rack Exadata com as células, a query descendo para o storage e o filtro acontecendo nas células. 20–40s: tela com o plano de execução mostrando TABLE ACCESS STORAGE FULL. 40–55s: hyperframe 'resolve plataforma, não configuração'. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom de quem responde uma pergunta que ouve toda semana. Enfatiza 'só vai executar o SQL ruim mais rápido'. Olhar na lente.",
+   "Gancho": "Exadata não resolve problema de configuração. Ela amplifica o que já existe.",
+   "CTA": "Comenta se você usa Exadata"
+  },
+  {
+   "Dia": 26,
+   "Semana": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Peça": "Post LinkedIn",
+   "Título": "Exadata: quando ela resolve e quando não resolve",
+   "Roteiro — o que é falado": "Exadata é realmente mais rápida? Sim — e não. O Exadata é uma plataforma de engenharia: dbnodes, cellnodes, Infiniband, e o que muda o jogo é o que acontece nas células — Smart Scan, Cell Offload, storage indexes. A query desce para o storage, o filtro acontece lá, e só o resultado volta para o banco. Isso é brutal para full scan e carga analítica. Mas tem um limite: o Exadata não corrige SQL ruim. Ele executa o SQL ruim mais rápido. Não corrige banco mal configurado, não corrige estatística velha, não corrige índice que falta. O que eu vejo em ambiente real é o Exadata amplificando o que já existe: banco bom fica voando, banco ruim continua ruim — só que mais caro. Antes de culpar a plataforma, olha o AWR, o Top SQL, o plano de execução. Se o problema é configuração, o Exadata não é a resposta. É o amplificador. Comenta se você usa Exadata.",
+   "Visual na tela": "Texto. Imagem opcional: diagrama dbnodes, cellnodes e Infiniband. Sem link no post.",
+   "Postura — como agir": "Tom: técnico, sem vender e sem atacar a plataforma. Frases curtas.",
+   "Gancho": "Exadata não resolve problema de configuração. Ela amplifica o que já existe.",
+   "CTA": "Comenta se você usa Exadata"
+  },
+  {
+   "Dia": 27,
+   "Semana": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Peça": "Short",
+   "Título": "Smart Scan explicado em 1 minuto",
+   "Roteiro — o que é falado": "Smart Scan, em um minuto. Sem ele, o banco pede os dados ao storage e o storage devolve tudo — o banco filtra depois. Com ele, a query desce para as células do Exadata: o filtro acontece no storage, e só o resultado volta. Menos dado trafegando, menos trabalho no banco. É por isso que full scan em Exadata é outra história. Mas atenção: Smart Scan só acontece quando o plano usa storage full scan e não tem nada bloqueando — função em coluna, por exemplo, mata o offload. Olha o plano: se aparece 'storage full', o Smart Scan está trabalhando. Segue aqui.",
+   "Visual na tela": "0–3s: overframe 'SMART SCAN EM 1 MINUTO'. 3–25s: animação 3JS: sem Smart Scan o dado inteiro sobe para o banco; com Smart Scan só o resultado volta — o fluxo fino em verde. 25–45s: tela com o plano de execução e o 'storage full' destacado. 45–55s: hyperframe 'storage full = Smart Scan trabalhando'. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom didático, quase de professor de quadro. Aponta para a tela no momento do plano. Frase-chave pausada: 'só o resultado volta'.",
+   "Gancho": "O Exadata faz o trabalho pesado nas células. Se você não usa isso, pagou caro à toa.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 27,
+   "Semana": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Peça": "Post LinkedIn",
+   "Título": "Como extrair valor do Exadata: Full Stack Patching e Cell Offload",
+   "Roteiro — o que é falado": "O Exadata faz o trabalho pesado nas células. Se você não usa isso, pagou caro à toa. Smart Scan, Cell Offload e storage indexes são o motivo de existir da plataforma: a query desce para o storage, o filtro e a projeção acontecem nas células, e só o resultado volta para o banco. Para extrair isso, duas coisas: primeiro, o plano precisa permitir — storage full scan, sem função em cima de coluna, sem nada que bloqueie o offload. Segundo, a plataforma precisa estar em dia: Full Stack Patching — dbnodes, cellnodes e switches Infiniband no mesmo nível. Patch desencontrado é o que eu mais vejo em ambiente que 'não entrega o que prometia'. E mede: olha o plano, confirma o offload, compara o tempo. Quem comprou Exadata e não olha o plano está pagando por uma Ferrari e dirigindo a 40. Exadata não é comprar hardware. É operar a plataforma como ela foi desenhada. Segue aqui.",
+   "Visual na tela": "Texto. Imagem opcional: print do plano com o offload confirmado. Sem link no post.",
+   "Postura — como agir": "Tom: técnico, duas condições claras. Fecha com a frase de efeito.",
+   "Gancho": "O Exadata faz o trabalho pesado nas células. Se você não usa isso, pagou caro à toa.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 28,
+   "Semana": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Peça": "Short",
+   "Título": "Quanto custa um downtime?",
+   "Roteiro — o que é falado": "Quanto custa um downtime? Faz a conta: uma hora parada numa empresa que vende o dia inteiro não é uma hora de banco parado — é uma hora de venda perdida, de pedido não emitido, de caminhão parado. E o custo do downtime não é só o que você perde: é o que você paga para voltar. Hora extra, consultoria de emergência, gente acordada de madrugada. E o pior custo não aparece na planilha: é a confiança que o cliente perde quando o sistema cai no pior momento. Prevenção custa uma fração disso. Uma hora parado custa mais que um ano de prevenção. Chama no DM para um diagnóstico.",
+   "Visual na tela": "0–3s: overframe 'QUANTO CUSTA UM DOWNTIME?'. 3–20s: animação 3JS: relógio com o custo subindo por minuto — venda perdida, pedido não emitido, caminhão parado. 20–40s: hyperframe 'custo de voltar: hora extra, emergência, madrugada'. 40–55s: hyperframe '1 hora parada = 1 ano de prevenção'. 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom grave, sem drama. A frase 'uma hora parado custa mais que um ano de prevenção' é dita devagar, olhando para a lente.",
+   "Gancho": "Uma hora parado custa mais que um ano de prevenção.",
+   "CTA": "Chama no DM para um diagnóstico"
+  },
+  {
+   "Dia": 28,
+   "Semana": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Peça": "Post LinkedIn",
+   "Título": "Alta disponibilidade sem desperdício: o que vale o investimento",
+   "Roteiro — o que é falado": "Alta disponibilidade não é gastar mais. É gastar certo. Uma hora parada numa empresa que não pode parar custa mais que um ano de prevenção — e mesmo assim eu vejo ambiente crítico sem Data Guard validado, sem switchover testado, sem plano de failover que alguém já tenha executado. O que vale o investimento: primeiro, Data Guard com switchover ensaiado — se você nunca virou o banco de propósito, você não tem alta disponibilidade, tem esperança. Segundo, backup com restore testado e tempo de recuperação medido. Terceiro, monitoramento do que importa: lag de replicação, espaço de archive, saúde do standby. O que não vale: redundância que ninguém testa. Alta disponibilidade que nunca foi exercitada é promessa, não é proteção. O custo da prevenção é conhecido. O custo do downtime, não — ele chega sem avisar e cobra com juros. Uma hora parado custa mais que um ano de prevenção. Chama no DM para um diagnóstico.",
+   "Visual na tela": "Texto em lista implícita de três itens. Sem link no post.",
+   "Postura — como agir": "Tom do texto: lista de três itens do que vale o investimento. Fecha com CTA de DM.",
+   "Gancho": "Uma hora parado custa mais que um ano de prevenção.",
+   "CTA": "Chama no DM para um diagnóstico"
+  },
+  {
+   "Dia": 29,
+   "Semana": "Dias 29–30 — Autoridade",
+   "Peça": "Short",
+   "Título": "10 erros que vejo em praticamente todos os ambientes",
+   "Roteiro — o que é falado": "Depois de 30 anos, os erros se repetem. Os mesmos dez. Backup nunca testado. Data Guard sem validação. Estatísticas desatualizadas. Upgrade sem fallback. Redo no disco errado. Índice que ninguém usa. Monitoramento que não monitora o que importa. GoldenGate sem ninguém olhando o lag. Exadata operado como se fosse servidor comum. E o décimo: achar que banco parado é problema de hardware. E o pior: cada um desses erros já custou dinheiro, noite de sono e, em alguns casos, emprego de alguém. Não é um erro exótico. É o básico que ninguém faz. Comenta qual desses você já encontrou.",
+   "Visual na tela": "0–3s: overframe 'OS 10 ERROS'. 3–50s: hyperframe com a lista numerada de 10 a 1, cada erro aparecendo no ritmo da fala. 50–60s: Alexandre em tela cheia, CTA.",
+   "Postura — como agir": "Tom de lista falada, ritmo marcado, um erro por respiração. Sem pressa — cada item precisa pousar. Enfatiza 'o básico que ninguém faz'.",
+   "Gancho": "Depois de 30 anos, os erros se repetem. Os mesmos dez.",
+   "CTA": "Comenta qual desses você já encontrou"
+  },
+  {
+   "Dia": 29,
+   "Semana": "Dias 29–30 — Autoridade",
+   "Peça": "How-To",
+   "Título": "Os 10 maiores erros de DBA que já encontrei — e como evitar cada um",
+   "Roteiro — o que é falado": "ABERTURA (0:00–0:30) — frase exata: 'Depois de 30 anos, eu posso te dizer: os erros não mudam. Os mesmos dez aparecem em todo ambiente — e hoje eu vou te mostrar cada um, e como evitar.' BEAT 1 (0:30–3:00) — Erros 1 a 3: backup nunca testado — RMAN VALIDATE e restore de verdade; Data Guard sem validação — switchover que nunca foi feito e lag que ninguém monitora; estatísticas desatualizadas — DBMS_STATS e stale_stats enganando o otimizador. Mostrar cada comando na tela. BEAT 2 (3:00–5:30) — Erros 4 a 6: upgrade sem fallback — preupgrade.jar e restore point garantido; redo no disco errado — log file sync no topo do AWR; índice que ninguém usa — o custo de manutenção de índices parados. BEAT 3 (5:30–8:00) — Erros 7 a 9: monitoramento que não monitora o que importa — Top 5 e wait events em vez de cinquenta métricas; GoldenGate sem olhar o lag — LAG e abend sem ninguém vendo; Exadata operado como servidor comum — Smart Scan sem offload e patch desencontrado. BEAT 4 (8:00–9:30) — Erro 10: achar que banco parado é problema de hardware — diagnóstico antes de hardware; o checklist de 15 itens que eu verifico em todo ambiente novo. FECHAMENTO (9:30–10:00) — frase exata: 'Nenhum desses dez erros é difícil de evitar. Difícil é descobrir que você tem um deles no dia do desastre. Amanhã eu te mostro o que eu faria se começasse hoje — e o que muda com 23ai e 26ai.'",
+   "Visual na tela": "Abertura: Alexandre em tela cheia, overframe com o título. Beats 1–3: hyperframes com os erros numerados, cada um com o comando ou a tela que prova (RMAN validate, switchover, DBMS_STATS, preupgrade, log file sync, índices não usados, Top 5, lag do GoldenGate, Smart Scan). Beat 4: tela com o checklist de 15 itens. Fechamento: Alexandre, CTA.",
+   "Postura — como agir": "Ritmo marcado na lista dos 10 erros — um de cada vez, sem correr. Tom de quem já viu cada erro custar dinheiro de verdade.",
+   "Gancho": "Depois de 30 anos, os erros se repetem. Os mesmos dez.",
+   "CTA": "Comenta qual desses você já encontrou"
+  },
+  {
+   "Dia": 29,
+   "Semana": "Dias 29–30 — Autoridade",
+   "Peça": "Post LinkedIn",
+   "Título": "30 anos de banco de dados em 10 lições",
+   "Roteiro — o que é falado": "Trinta anos de banco de dados me ensinaram dez lições — e nenhuma delas é exótica. Um: backup que nunca foi testado não é backup. Dois: Data Guard que nunca virou não é alta disponibilidade. Três: estatística velha engana o otimizador com confiança. Quatro: upgrade sem plano de volta é aposta. Cinco: redo no disco errado trava commit. Seis: índice que ninguém usa é peso morto. Sete: monitorar cinquenta métricas e nenhuma dizer onde o banco espera é monitorar o lugar errado. Oito: replicação sem ninguém olhando o lag é bomba-relógio. Nove: Exadata operado como servidor comum é dinheiro jogado fora. Dez: banco parado quase nunca é problema de hardware — é diagnóstico que não foi feito. Nenhuma dessas lições custou pouco para ser aprendida. Todas custaram noite, dinheiro ou as duas coisas. O padrão é um só: o básico feito sempre vence o heróico feito uma vez. Comenta qual desses você já encontrou.",
+   "Visual na tela": "Texto em lista numerada (1 a 10). Sem link no post.",
+   "Postura — como agir": "Tom do texto: lista numerada de dez lições, cada uma em uma frase. Fecha com CTA de comentário.",
+   "Gancho": "Depois de 30 anos, os erros se repetem. Os mesmos dez.",
+   "CTA": "Comenta qual desses você já encontrou"
+  },
+  {
+   "Dia": 30,
+   "Semana": "Dias 29–30 — Autoridade",
+   "Peça": "Short",
+   "Título": "Se eu começasse hoje, faria isso",
+   "Roteiro — o que é falado": "Se eu começasse hoje, faria isso: primeiro, base sólida — arquitetura, backup, recovery, performance. Nada de pular para a ferramenta da moda sem saber o fundamento. Segundo, aprenderia a diagnosticar antes de aprender a configurar: AWR, wait events, Top SQL. Quem diagnostica resolve; quem só configura, chuta. Terceiro, estudaria 23ai e 26ai desde o primeiro dia — vetor, JSON, IA dentro do banco. E quarto: trabalharia em ambiente que não pode parar. É lá que você aprende de verdade — sob pressão, com dado real, com gente dependendo de você. O DBA não vai acabar. Vai mudar — e quem não acompanhar fica para trás. Segue aqui — mês 2 começa na semana que vem.",
+   "Visual na tela": "0–3s: overframe 'SE EU COMEÇASSE HOJE'. 3–45s: hyperframe com os 4 passos numerados aparecendo no ritmo da fala. 45–55s: animação 3JS com os recursos do 23ai e do 26ai (vetor, JSON, IA). 55–60s: Alexandre, CTA.",
+   "Postura — como agir": "Tom de conselho, quase de mentor. Olhar na lente, ritmo pausado nos quatro passos. Fecha com um leve sorriso no 'mês 2 começa na semana que vem'.",
+   "Gancho": "O DBA não vai acabar. Vai mudar — e quem não acompanhar fica para trás.",
+   "CTA": "Segue aqui — mês 2 começa na semana que vem"
+  },
+  {
+   "Dia": 30,
+   "Semana": "Dias 29–30 — Autoridade",
+   "Peça": "Post LinkedIn",
+   "Título": "O futuro da carreira de DBA: 23ai, 26ai e o que muda",
+   "Roteiro — o que é falado": "O DBA não vai acabar. Vai mudar — e quem não acompanhar fica para trás. O Oracle 23ai já colocou vetor, JSON relacional e IA dentro do banco de dados. O 26ai vai além: mais automação, mais integração com IA, mais do banco fazendo sozinho o que antes era trabalho manual. O que não muda: alguém precisa entender o que está acontecendo por dentro. Vector search não resolve redo no disco errado. IA não testa restore por você. Automação não decide arquitetura. O DBA do futuro é menos operador e mais arquiteto: ele diagnostica, desenha, decide — e deixa a máquina executar. Quem só aprendeu a clicar vai ser substituído. Quem aprendeu a entender o banco, não. Se eu começasse hoje, faria isso: base sólida primeiro, diagnóstico antes de configuração, e 23ai e 26ai desde o primeiro dia. O futuro da carreira não é menos DBA. É DBA que entende mais. Segue aqui — mês 2 começa na semana que vem.",
+   "Visual na tela": "Texto. Imagem opcional: linha do tempo 8i → 19c → 23ai → 26ai. Sem link no post.",
+   "Postura — como agir": "Tom do texto: visão de futuro, sem hype. Frases curtas. Fecha com CTA de seguir.",
+   "Gancho": "O DBA não vai acabar. Vai mudar — e quem não acompanhar fica para trás.",
+   "CTA": "Segue aqui — mês 2 começa na semana que vem"
+  }
+ ],
+ "calendario_30_dias": [
+  {
+   "Dia": 1,
+   "Semana / Tema": "Semana 1 — Performance",
+   "Short — título": "Lendo um AWR em 1 minuto",
+   "How-To — título": "AWR em 10 minutos: onde olhar primeiro quando o banco está lento",
+   "Post LinkedIn — título": "O relatório que resolve 80% dos casos de lentidão",
+   "Gancho técnico": "Banco lento e máquina nova? O problema está no relatório.",
+   "CTA": "Comenta AWR ou chama no DM para um diagnóstico"
+  },
+  {
+   "Dia": 2,
+   "Semana / Tema": "Semana 1 — Performance",
+   "Short — título": "Redo no disco errado: o erro mais comum que eu vejo",
+   "How-To — título": null,
+   "Post LinkedIn — título": "Redo log precisa do disco mais rápido — e quase ninguém respeita isso",
+   "Gancho técnico": "Seu redo está no disco lento e você nem sabe.",
+   "CTA": "Segue aqui — amanhã tem Top SQL"
+  },
+  {
+   "Dia": 3,
+   "Semana / Tema": "Semana 1 — Performance",
+   "Short — título": "Top SQL: achando os maiores consumidores",
+   "How-To — título": null,
+   "Post LinkedIn — título": "3 queries que matam a performance do seu banco",
+   "Gancho técnico": "Query lenta nem sempre é culpa da query.",
+   "CTA": "Comenta qual query mais te dá dor de cabeça"
+  },
+  {
+   "Dia": 4,
+   "Semana / Tema": "Semana 1 — Performance",
+   "Short — título": "O wait event que mais encontro em clientes",
+   "How-To — título": "Wait Events: lendo o que o banco está esperando",
+   "Post LinkedIn — título": "As métricas que realmente importam (e as que você pode ignorar)",
+   "Gancho técnico": "O banco te diz o que está esperando. É só saber ler.",
+   "CTA": "Comenta o wait event que mais aparece aí"
+  },
+  {
+   "Dia": 5,
+   "Semana / Tema": "Semana 1 — Performance",
+   "Short — título": "Full Table Scan nem sempre é ruim",
+   "How-To — título": null,
+   "Post LinkedIn — título": "Quando o Full Table Scan é a melhor opção",
+   "Gancho técnico": "Todo mundo condena o Full Table Scan. Às vezes ele é a resposta certa.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 6,
+   "Semana / Tema": "Semana 1 — Performance",
+   "Short — título": "Índice demais também é problema",
+   "How-To — título": null,
+   "Post LinkedIn — título": "3 mitos sobre índices Oracle",
+   "Gancho técnico": "Índice demais pesa tanto quanto índice de menos.",
+   "CTA": "Comenta quantos índices tem sua maior tabela"
+  },
+  {
+   "Dia": 7,
+   "Semana / Tema": "Semana 1 — Performance",
+   "Short — título": "Estatísticas velhas matam performance",
+   "How-To — título": null,
+   "Post LinkedIn — título": "DBMS_STATS: o que quase ninguém configura certo",
+   "Gancho técnico": "O otimizador só é tão bom quanto as estatísticas dele.",
+   "CTA": "Segue aqui — semana que vem é backup"
+  },
+  {
+   "Dia": 8,
+   "Semana / Tema": "Semana 2 — Backup e Recovery",
+   "Short — título": "Seu backup não vale nada até você testar o restore",
+   "How-To — título": "Validação de backup RMAN: o teste que prova que o restore funciona",
+   "Post LinkedIn — título": "Backup válido não é backup testado",
+   "Gancho técnico": "Backup verde todo dia não significa nada.",
+   "CTA": "Comenta quando foi seu último teste de restore"
+  },
+  {
+   "Dia": 9,
+   "Semana / Tema": "Semana 2 — Backup e Recovery",
+   "Short — título": "Backup terminou sem erro. E daí?",
+   "How-To — título": null,
+   "Post LinkedIn — título": "Quanto tempo leva o seu restore? A maioria não sabe",
+   "Gancho técnico": "Se você não sabe o tempo de restore, você não tem plano de recuperação.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 10,
+   "Semana / Tema": "Semana 2 — Backup e Recovery",
+   "Short — título": "O cron que zerava a fita e quase custou um fim de semana de pedidos",
+   "How-To — título": null,
+   "Post LinkedIn — título": "Restore com archive faltando: o que fazer quando o backup não cobre tudo",
+   "Gancho técnico": "Um rm no diretório errado, um archive faltando, um sábado de pedidos perdido.",
+   "CTA": "Comenta se seu backup já te deixou na mão"
+  },
+  {
+   "Dia": 11,
+   "Semana / Tema": "Semana 2 — Backup e Recovery",
+   "Short — título": "Flashback salva carreiras",
+   "How-To — título": "Flashback Database na prática",
+   "Post LinkedIn — título": "Apagou a tabela errada? O que fazer nos primeiros 5 minutos",
+   "Gancho técnico": "Apagou a tabela errada? Respira — tem conserto.",
+   "CTA": "Chama no DM se já passou por isso"
+  },
+  {
+   "Dia": 12,
+   "Semana / Tema": "Semana 2 — Backup e Recovery",
+   "Short — título": "FRA cheia derruba produção",
+   "How-To — título": null,
+   "Post LinkedIn — título": "5 coisas que você precisa monitorar na FRA",
+   "Gancho técnico": "Archive log lotado é problema anunciado.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 13,
+   "Semana / Tema": "Semana 2 — Backup e Recovery",
+   "Short — título": "Retenção mal configurada",
+   "How-To — título": null,
+   "Post LinkedIn — título": "Política de retenção RMAN: quanto backup é suficiente?",
+   "Gancho técnico": "Backup demais custa dinheiro, backup de menos custa a empresa.",
+   "CTA": "Comenta sua política de retenção"
+  },
+  {
+   "Dia": 14,
+   "Semana / Tema": "Semana 2 — Backup e Recovery",
+   "Short — título": "Recovery sem documentação",
+   "How-To — título": null,
+   "Post LinkedIn — título": "Checklist de recuperação: o documento que vale ouro na hora do desastre",
+   "Gancho técnico": "Na hora do desastre, ninguém lembra o procedimento de cabeça.",
+   "CTA": "Segue aqui — semana que vem é Data Guard e GoldenGate"
+  },
+  {
+   "Dia": 15,
+   "Semana / Tema": "Semana 3 — Data Guard e GoldenGate",
+   "Short — título": "Data Guard não substitui backup",
+   "How-To — título": "GoldenGate reverso: como voltar uma migração sem perder dados",
+   "Post LinkedIn — título": "Migração com volta garantida: como funciona a replicação reversa",
+   "Gancho técnico": "Migrou e deu errado? Dá para voltar sem perder nada.",
+   "CTA": "Comenta se você já precisou voltar uma migração"
+  },
+  {
+   "Dia": 16,
+   "Semana / Tema": "Semana 3 — Data Guard e GoldenGate",
+   "Short — título": "Switchover não é failover",
+   "How-To — título": null,
+   "Post LinkedIn — título": "Switchover passo a passo: a virada sem susto",
+   "Gancho técnico": "Confundir switchover com failover custa caro.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 17,
+   "Semana / Tema": "Semana 3 — Data Guard e GoldenGate",
+   "Short — título": "Active Data Guard vale a pena?",
+   "How-To — título": "Data Guard: de perda de dados no 10g a switchover de 1 minuto",
+   "Post LinkedIn — título": "O que ninguém te conta sobre Data Guard",
+   "Gancho técnico": "Já vi virada de Data Guard perder dado. Hoje faço em 1 minuto.",
+   "CTA": "Comenta sua experiência com Data Guard"
+  },
+  {
+   "Dia": 18,
+   "Semana / Tema": "Semana 3 — Data Guard e GoldenGate",
+   "Short — título": "GoldenGate vs Data Guard: qual usar?",
+   "How-To — título": null,
+   "Post LinkedIn — título": "GoldenGate ou Data Guard? A decisão em 3 perguntas",
+   "Gancho técnico": "A pergunta errada é 'qual é melhor'. A certa é 'para que você precisa'.",
+   "CTA": "Comenta qual você usa aí"
+  },
+  {
+   "Dia": 19,
+   "Semana / Tema": "Semana 3 — Data Guard e GoldenGate",
+   "Short — título": "GoldenGate parou, e agora?",
+   "How-To — título": null,
+   "Post LinkedIn — título": "Lag em replicação: como diagnosticar e resolver",
+   "Gancho técnico": "Replicação com lag é bomba-relógio.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 20,
+   "Semana / Tema": "Semana 3 — Data Guard e GoldenGate",
+   "Short — título": "GoldenGate replicando de um nó que não existe mais",
+   "How-To — título": null,
+   "Post LinkedIn — título": "Como fixar os nós do GoldenGate e validar a replicação",
+   "Gancho técnico": "Seus dados somem na replicação e você não sabe por quê? Pode ser um nó fantasma.",
+   "CTA": "Comenta se já viu replicação perder dado"
+  },
+  {
+   "Dia": 21,
+   "Semana / Tema": "Semana 3 — Data Guard e GoldenGate",
+   "Short — título": "Migração zero downtime: o que precisa estar pronto antes",
+   "How-To — título": null,
+   "Post LinkedIn — título": "Checklist de migração zero downtime",
+   "Gancho técnico": "Zero downtime não é sorte. É checklist.",
+   "CTA": "Chama no DM para um diagnóstico de migração"
+  },
+  {
+   "Dia": 22,
+   "Semana / Tema": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Short — título": "Upgrade não é só clicar Next",
+   "How-To — título": "Upgrade Oracle 19c: o checklist completo",
+   "Post LinkedIn — título": "O maior erro em upgrade de banco de dados",
+   "Gancho técnico": "Upgrade sem fallback é aposta, não projeto.",
+   "CTA": "Comenta para qual versão você vai migrar"
+  },
+  {
+   "Dia": 23,
+   "Semana / Tema": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Short — título": "AutoUpgrade mudou tudo",
+   "How-To — título": null,
+   "Post LinkedIn — título": "AutoUpgrade na prática: o que validar antes",
+   "Gancho técnico": "O AutoUpgrade facilita — mas não pensa por você.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 24,
+   "Semana / Tema": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Short — título": "Upgrade impossível? Cria uma máquina no meio do caminho",
+   "How-To — título": null,
+   "Post LinkedIn — título": "Migração de nuvem com zero downtime: Classic para OCI",
+   "Gancho técnico": "Versão incompatível não é fim de migração. É meio do caminho.",
+   "CTA": "Comenta se sua migração travou em versão"
+  },
+  {
+   "Dia": 25,
+   "Semana / Tema": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Short — título": "OCI reduz custos?",
+   "How-To — título": "Arquitetura OCI para banco de dados: o que muda de verdade",
+   "Post LinkedIn — título": "Vale a pena migrar para OCI?",
+   "Gancho técnico": "Nuvem não é mais barata por mágica. É mais barata com arquitetura certa.",
+   "CTA": "Chama no DM para avaliar sua arquitetura"
+  },
+  {
+   "Dia": 26,
+   "Semana / Tema": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Short — título": "Exadata é realmente mais rápida?",
+   "How-To — título": null,
+   "Post LinkedIn — título": "Exadata: quando ela resolve e quando não resolve",
+   "Gancho técnico": "Exadata não resolve problema de configuração. Ela amplifica o que já existe.",
+   "CTA": "Comenta se você usa Exadata"
+  },
+  {
+   "Dia": 27,
+   "Semana / Tema": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Short — título": "Smart Scan explicado em 1 minuto",
+   "How-To — título": null,
+   "Post LinkedIn — título": "Como extrair valor do Exadata: Full Stack Patching e Cell Offload",
+   "Gancho técnico": "O Exadata faz o trabalho pesado nas células. Se você não usa isso, pagou caro à toa.",
+   "CTA": "Segue aqui"
+  },
+  {
+   "Dia": 28,
+   "Semana / Tema": "Semana 4 — Upgrade, Migração, OCI e Exadata",
+   "Short — título": "Quanto custa um downtime?",
+   "How-To — título": null,
+   "Post LinkedIn — título": "Alta disponibilidade sem desperdício: o que vale o investimento",
+   "Gancho técnico": "Uma hora parado custa mais que um ano de prevenção.",
+   "CTA": "Chama no DM para um diagnóstico"
+  },
+  {
+   "Dia": 29,
+   "Semana / Tema": "Dias 29–30 — Autoridade",
+   "Short — título": "10 erros que vejo em praticamente todos os ambientes",
+   "How-To — título": "Os 10 maiores erros de DBA que já encontrei — e como evitar cada um",
+   "Post LinkedIn — título": "30 anos de banco de dados em 10 lições",
+   "Gancho técnico": "Depois de 30 anos, os erros se repetem. Os mesmos dez.",
+   "CTA": "Comenta qual desses você já encontrou"
+  },
+  {
+   "Dia": 30,
+   "Semana / Tema": "Dias 29–30 — Autoridade",
+   "Short — título": "Se eu começasse hoje, faria isso",
+   "How-To — título": null,
+   "Post LinkedIn — título": "O futuro da carreira de DBA: 23ai, 26ai e o que muda",
+   "Gancho técnico": "O DBA não vai acabar. Vai mudar — e quem não acompanhar fica para trás.",
+   "CTA": "Segue aqui — mês 2 começa na semana que vem"
+  }
+ ],
+ "estrategia": [
+  {
+   "Tópico": "Posicionamento",
+   "Detalhe": "Consultor de Alta Disponibilidade, Performance e Migração Oracle para ambientes críticos (aprovado 2026-12-09 — fala de problema, não de tecnologia) | Ex-consultor de uma big tech americana de banco de dados | 30+ anos, 12 certificações Oracle (OCS GoldenGate 10 e 12c, OCP 8i–12c, OCE RAC 10g) | Head de Banco de Dados numa empresa aérea de milhas | Principal Engineer no ACS do fabricante. Oracle 8i até 23ai/26ai."
+  },
+  {
+   "Tópico": "Regra de nomes (decidido 2026-12-09)",
+   "Detalhe": "Oracle SÓ como tecnologia (Oracle Database, GoldenGate, Data Guard, Exadata, OCI, AWR, RMAN). A empresa nunca é citada pelo nome: 'o fabricante' (quando fala do vendedor), 'a empresa onde eu trabalhava' / 'a consultoria' (emprego/contratação), 'uma big tech americana de banco de dados' (só para credencial de autoridade, com parcimônia). Clientes NUNCA citados por nome — só o porte genérico + números."
+  },
+  {
+   "Tópico": "Números de prova (sem citar clientes)",
+   "Detalhe": "~50 bases migradas para 11gR2; 28 TB liberados com Advanced Compression; 730 bases migradas para a nuvem em 7 meses; 1.200 bases SQL Server + 70 Oracle gerenciadas; ganho médio de 40% de performance com tuning; batch reduzido em até 24h; RAC de até 8 nós; primeira migração Siebel para OCI do planeta; Oracle 8i até 23ai/26ai."
+  },
+  {
+   "Tópico": "Cadência sustentável",
+   "Detalhe": "1 post LinkedIn por dia (dias úteis) + 1 short por dia (o mesmo vídeo no LinkedIn e no YouTube Shorts) + how-to 2x por semana (terça e quinta), 8–12 min. Gravação em lote: 1 manhã por semana grava 2 how-tos + 5 shorts. NÃO é 2 shorts + 1 how-to + 1 post por dia — esse volume da outra IA queima qualquer um em 10 dias."
+  },
+  {
+   "Tópico": "Formatos",
+   "Detalhe": "'Faz assim' (how-to passo a passo, 8–12 min — carro-chefe) / 'Diagnóstico em 1 minuto' (short: lê um AWR, plan ou erro e aponta o problema) / 'Parâmetro que ninguém conhece' (short: parâmetro oculto, nota, macete) / 'Por que quebrou' (short: causa raiz técnica + conserto) / 'O que eu faria se fosse contratado amanhã' (variação de how-to: herdei um ambiente, o que faço?) / 'Oracle em 60 segundos' (short explicador: o que é ASH, Smart Scan, Active Data Guard) / 'Consultoria Real' (mostra o método em 60s: 'quando o cliente fala que o banco está lento, eu não olho CPU primeiro'). Série fixa: 'Diagnóstico em 1 Minuto' — episódios em forma de sintoma ('Banco Oracle lento — o que olho primeiro?', 'GoldenGate atrasado — o que verifico?', 'Data Guard fora de sincronia — qual meu checklist?', 'Backup falhou — como descubro a causa?'). História de guerra: no máximo 15–20s de abertura fria, nunca o conteúdo."
+  },
+  {
+   "Tópico": "Funil: de visualização a cliente",
+   "Detalhe": "Headline do perfil + post fixado (como trabalha, o que resolve, chama no DM) + isca 'Checklist de saúde Oracle — 15 itens que verifico em todo ambiente novo' + CTA rotativo em todo conteúdo (seguir / comentar / DM para diagnóstico). Sem link externo no post (vai no comentário). Responder todo comentário na primeira hora."
+  },
+  {
+   "Tópico": "O que ficou da outra IA",
+   "Detalhe": "Temas de dor/medo/dinheiro (migração, lentidão, GoldenGate parado, backup que não restaura, Exadata, OCI, upgrade); 4 semanas temáticas (Performance, Backup, Data Guard/GoldenGate, Upgrade/Migração/OCI/Exadata); reaproveitamento 1 gravação → várias peças; '1 Minuto de Oracle' (vira 'Diagnóstico em 1 minuto')."
+  },
+  {
+   "Tópico": "O que mudou (e por quê)",
+   "Detalhe": "Volume: 5 peças/dia → 1 post + 1 short/dia + 2 how-tos/semana (sustentável). Histórias como conteúdo principal → técnica em primeiro lugar; história só abre o vídeo. 'Histórias de Guerra' e 'Erros que Custam Milhões' deixam de ser séries principais. Regra de nomes acima. O CV prova a autoridade com números — usar números, não adjetivos."
+  },
+  {
+   "Tópico": "Os 4 primeiros how-tos (casos dele)",
+   "Detalhe": "Dia 1: AWR em 10 minutos (caso da logística). Dia 15: GoldenGate reverso (caso da telecom). Dia 20: nó fantasma (caso dos monitores — short + post; how-to opcional). Dia 24: Classic para OCI (caso da empresa aérea). Os roteiros completos desses 4 já foram escritos — pedir quando for gravar."
+  },
+  {
+   "Tópico": "Observação sobre o CV",
+   "Detalhe": "O CV lista clientes por nome (bancos, telecoms, varejo, governo). No conteúdo público eles NUNCA aparecem — só o porte genérico ('um grande banco', 'uma grande telecom') e os números. O CV é documento privado; o conteúdo é público."
+  },
+  {
+   "Tópico": "Para o Maiá (como usar esta planilha)",
+   "Detalhe": "Esta planilha é o briefing de produção. Aba 'Roteiros detalhados': cada peça tem título, roteiro completo (o que é falado), visual na tela beat a beat e postura/como se portar. Shorts e posts são palavra por palavra. How-tos são roteiro batida a batida com timestamps, frases exatas de abertura e fechamento, e todos os comandos que aparecem na tela. Sistema visual: overframe (título grande + Alexandre em card vertical), hyperframe (painéis/chips animados), animação 3JS (fluxos e arquitetura), tela real de terminal/SQL com os comandos rodando."
+  },
+  {
+   "Tópico": "O que veio da segunda análise da outra IA",
+   "Detalhe": "Adotado: posicionamento 'Consultor Oracle para ambientes que não podem parar'; 'conteúdo que gera contratos, não likes' como filtro; 'método vende' (formato Consultoria Real); 'O que eu faria se fosse contratado amanhã'; 'Oracle em 60 segundos'; canal de 'Arquitetura Oracle para ambientes críticos'. Rejeitado: citar clientes por nome (regra dele — a prova vai nos números, não nos nomes) e 'Histórias de Guerra' como série principal (história só como abertura de 15–20s)."
+  },
+  {
+   "Tópico": "Estrutura do short (5/40/10)",
+   "Detalhe": "Gancho 5s (história real, uma frase) → Método 40s (o que olhei, como diagnostiquei, como corrigi) → Conclusão 10s (a lição + CTA). História abre, técnica entrega, método vende. Os shorts da planilha já seguem essa estrutura — a terceira análise só deu nome a ela."
+  },
+  {
+   "Tópico": "Ofertas — os 3 serviços",
+   "Detalhe": "1) Oracle Health Check — responde: o backup funciona? Data Guard funciona? GoldenGate está saudável? Existem gargalos? Existe risco? 2) Performance Assessment — responde: por que seu Oracle está lento? 3) Migração e Upgrade sem Parada — o serviço mais valioso; pouca gente tem experiência real. Todo conteúdo aponta para uma das 3 ofertas."
+  },
+  {
+   "Tópico": "Pilares do conteúdo",
+   "Detalhe": "Pilar 1: Performance (banco lento, gargalo, AWR). Pilar 2: Continuidade (Data Guard, backup, recovery, DR). Pilar 3: Migração e Upgrade (downtime, GoldenGate, upgrade, OCI)."
+  },
+  {
+   "Tópico": "Mix 70/20/10",
+   "Detalhe": "70% Diagnóstico e Resolução de Problemas, 20% How-To técnico, 10% Tendências (OCI, Exadata, IA no Oracle, novas versões). O calendário já segue esse mix: os shorts são diagnóstico, os how-tos são os 20%, o dia 30 (23ai/26ai) é tendência. Não virar canal de tutorial: tutorial atrai estudante e DBA júnior; o alvo é coordenador, gerente, arquiteto e CIO."
+  },
+  {
+   "Tópico": "O que veio da terceira análise do Maiá",
+   "Detalhe": "Adotado: estrutura 5/40/10, série 'Diagnóstico em 1 Minuto', 3 ofertas, 3 pilares, mix 70/20/10, posicionamento por problema. O calendário já seguia essa lógica — a terceira análise só deu nome e estrutura ao que já estava decidido. Nada aqui muda os roteiros já escritos."
+  }
+ ]
+}

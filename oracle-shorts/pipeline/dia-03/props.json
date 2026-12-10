@@ -1,0 +1,90 @@
+{
+  "dia": 3,
+  "titulo": "Top SQL: achando os maiores consumidores",
+  "gancho": "Query lenta nem sempre é culpa da query.",
+  "oferta": "Diagnóstico de Lentidão (Performance Assessment)",
+  "palavra_chave": "DIAGNÓSTICO",
+  "legenda_linkedin": "Em quase todo ambiente, três queries respondem por mais da metade da carga. Abre o Top SQL do AWR, ordena por tempo decorrido, pega as três primeiras e olha o plano. Você não tunna o banco. Você tunna as três queries certas. #Oracle #Performance",
+  "observacoes_de_entrega": "Take 7, camisa, gravado deitado, handheld (sem tripé). Arquivo portrait 480x640, Alexandre em pé no quadro — sem transpor. Fala 'Os três primeiros' corretamente. Cortes de pausa (regra v4) + estabilização vidstab + grade C. Cartão final (3,5s, sem fala): presente do guia visual no LinkedIn; vídeo do apresentador estendido com último frame congelado + silêncio.",
+  "roteiro_falado": "Banco lento? Antes de mexer em parâmetro, acha quem está consumindo. Abre o Top SQL do AWR, ordenado por tempo decorrido. Os três primeiros, quase sempre, respondem por mais da metade da carga. Pega o primeiro, olha o plano de execução. 9 vezes em 10, o problema está ali. Full scan, onde devia ter índice. Join sem filtro. Você não tuna o banco, você tuna as três queries certas. E a partir daí já resolve 90% do problema. Comenta qual é a query que te dá mais dor de cabeça.",
+  "cenas": [
+    {
+      "inicio": 0,
+      "fim": 5.36,
+      "narracao": "Banco lento? Antes de mexer em parâmetro, acha quem está consumindo.",
+      "tipo": "foto",
+      "visual": "lento",
+      "texto_tela": "TOP SQL"
+    },
+    {
+      "inicio": 5.36,
+      "fim": 9.56,
+      "narracao": "Abre o Top SQL do AWR, ordenado por tempo decorrido.",
+      "tipo": "painel",
+      "visual": "awr"
+    },
+    {
+      "inicio": 9.56,
+      "fim": 14.28,
+      "narracao": "Os três primeiros, quase sempre, respondem por mais da metade da carga.",
+      "tipo": "painel",
+      "visual": "insights"
+    },
+    {
+      "inicio": 14.28,
+      "fim": 16.62,
+      "narracao": "Pega o primeiro, olha o plano de execução.",
+      "tipo": "painel",
+      "visual": "indice"
+    },
+    {
+      "inicio": 16.62,
+      "fim": 19.8,
+      "narracao": "9 vezes em 10, o problema está ali.",
+      "tipo": "fala"
+    },
+    {
+      "inicio": 19.8,
+      "fim": 22.66,
+      "narracao": "Full scan, onde devia ter índice.",
+      "tipo": "tela_real",
+      "linhas": [
+        "TABLE ACCESS FULL - PEDIDOS",
+        "4,2s sem índice"
+      ]
+    },
+    {
+      "inicio": 22.66,
+      "fim": 24.6,
+      "narracao": "Join sem filtro.",
+      "tipo": "fala"
+    },
+    {
+      "inicio": 24.6,
+      "fim": 28.44,
+      "narracao": "Você não tuna o banco, você tuna as três queries certas.",
+      "tipo": "painel",
+      "visual": "antes-depois"
+    },
+    {
+      "inicio": 28.44,
+      "fim": 32.56,
+      "narracao": "E a partir daí já resolve 90% do problema.",
+      "tipo": "fala"
+    },
+    {
+      "inicio": 32.56,
+      "fim": 35.23,
+      "narracao": "Comenta qual é a query que te dá mais dor de cabeça.",
+      "tipo": "fala"
+    },
+    {
+      "inicio": 35.23,
+      "fim": 38.73,
+      "tipo": "foto",
+      "visual": "maquina",
+      "texto_tela": "DEIXEI DE PRESENTE|O GUIA VISUAL DESTE ASSUNTO|ESTÁ NA POSTAGEM DO LINKEDIN"
+    }
+  ],
+  "videoSrc": "dia-03.mp4"
+}

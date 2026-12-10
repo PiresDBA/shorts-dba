@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teleprompter com Controle Remoto</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0b0b0f; color: #f5f5f5;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .hidden { display: none !important; }
+  .screen { min-height: 100vh; min-height: 100dvh; }
+
+  button { font: inherit; cursor: pointer; border: none; border-radius: 12px;
+    padding: 14px 20px; background: #2a2a33; color: #fff; }
+  button.primary { background: #c1121f; }
+  button.ghost { background: transparent; border: 1px solid #555; }
+  button.danger { background: #7f1d1d; }
+  button:disabled { opacity: .45; cursor: default; }
+  input[type="range"] { width: 100%; }
+  label { display: block; font-size: 14px; color: #bbb; margin: 14px 0 4px; }
+  textarea { width: 100%; min-height: 160px; background: #16161c; color: #fff;
+    border: 1px solid #444; border-radius: 10px; padding: 12px; font: inherit;
+    font-size: 16px; line-height: 1.5; resize: vertical; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  /* ---------- Escolha de papel ---------- */
+  #roleChooser { display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 18px; padding: 24px; text-align: center; }
+  #roleChooser h1 { font-size: 30px; }
+  #roleChooser p { color: #bbb; max-width: 420px; line-height: 1.5; }
+  #roleChooser .big { font-size: 20px; padding: 20px 28px; width: min(420px, 100%); }
+  #roleChooser .rec { color: #fbbf24; font-size: 14px; }
+
+  /* ---------- Visão do celular ---------- */
+  #phoneView { position: relative; overflow: hidden; }
+  #reader { position: absolute; inset: 0; overflow: hidden; }
+  #text { padding: 2vh 18px 0 18px; font-size: 48px; line-height: 1.45;
+    font-weight: 600; white-space: pre-wrap; word-wrap: break-word;
+    will-change: transform; }
+  #text.mirrored { transform: scaleX(-1); }
+  /* Faixa-guia fixa no topo: a linha de leitura passa por ela (2% do topo). */
+  #guideBand { position: absolute; left: 0; right: 0; top: 2%; height: 1.7em;
+    background: rgba(220, 38, 38, 0.16); border-top: 2px solid rgba(220, 38, 38, 0.55);
+    border-bottom: 2px solid rgba(220, 38, 38, 0.55); pointer-events: none; z-index: 5; }
+  #guideBand::before, #guideBand::after { content: "\25B6"; position: absolute; top: 50%;
+    transform: translateY(-50%); color: rgba(220, 38, 38, 0.8); font-size: 14px; }
+  #guideBand::before { left: 4px; }
+  #guideBand::after { right: 4px; transform: translateY(-50%) scaleX(-1); }
+  #guideHint { position: absolute; left: 0; right: 0; top: calc(2% + 1.9em);
+    text-align: center; font-size: 13px; color: #fbbf24; z-index: 5;
+    pointer-events: none; text-shadow: 0 1px 4px #000; }
+  #showSettingsBtn { position: absolute; right: 14px; bottom: 18px; z-index: 30;
+    background: rgba(42, 42, 51, 0.9); border: 1px solid #666; font-size: 15px;
+    padding: 10px 16px; }
+
+  /* Prévia da câmera: começa embaixo à direita, pode ser arrastada. */
+  #preview { position: absolute; right: 12px; bottom: 12px; width: 120px;
+    aspect-ratio: 3 / 4; z-index: 20; border-radius: 12px; overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.35); background: #000;
+    touch-action: none; user-select: none; -webkit-user-select: none; }
+  #preview video { width: 100%; height: 100%; object-fit: cover;
+    transform: scaleX(-1); /* espelha a prévia da câmera frontal */ }
+  #recBadge { position: absolute; top: 6px; left: 6px; right: 6px;
+    display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700;
+    color: #fff; text-shadow: 0 1px 3px #000; }
+  #recBadge .dot { width: 10px; height: 10px; border-radius: 50%; background: #ef4444;
+    animation: blink 1s steps(2, start) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  #previewTag { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center;
+    font-size: 11px; color: rgba(255,255,255,0.75); text-shadow: 0 1px 3px #000; }
+
+  /* Folha de revisão da gravação */
+  #reviewSheet { position: absolute; inset: 0; z-index: 40; background: rgba(0,0,0,0.92);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px; padding: 20px; }
+  #reviewSheet video { max-width: 100%; max-height: 60vh; border-radius: 12px; }
+
+  /* Folha de ajustes */
+  #settingsSheet { position: absolute; inset: 0; z-index: 50; background: rgba(11,11,15,0.97);
+    overflow-y: auto; padding: 22px 18px 40px; }
+  #settingsSheet h2 { font-size: 20px; margin-bottom: 6px; }
+  #settingsSheet .hint { color: #bbb; font-size: 14px; line-height: 1.5; margin: 8px 0; }
+  #settingsSheet .closeRow { display: flex; justify-content: space-between; gap: 10px;
+    margin-top: 22px; }
+  .switchRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .switchRow input { width: 22px; height: 22px; }
+
+  #toast { position: absolute; left: 50%; bottom: 90px; transform: translateX(-50%);
+    background: rgba(0,0,0,0.85); border: 1px solid #555; padding: 10px 16px;
+    border-radius: 10px; font-size: 14px; z-index: 60; max-width: 90vw; text-align: center; }
+
+  /* ---------- Painel do computador ---------- */
+  #pcView { max-width: 760px; margin: 0 auto; padding: 28px 20px 60px; }
+  #pcView h1 { font-size: 26px; margin-bottom: 4px; }
+  #pcView .sub { color: #bbb; margin-bottom: 20px; line-height: 1.5; }
+  #pcView h2 { font-size: 17px; margin: 26px 0 10px; }
+  #pcView .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 10px; }
+  #pcView .grid button { padding: 16px 12px; font-size: 16px; }
+  #pcView .note { color: #fbbf24; font-size: 14px; line-height: 1.5; margin-top: 14px; }
+  #pcView .card { background: #16161c; border: 1px solid #333; border-radius: 14px;
+    padding: 16px; margin-top: 12px; }
+  #pcStatus { margin-top: 18px; color: #9ca3af; font-size: 14px; }
+  .rangeVal { color: #fff; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<!-- ============ ESCOLHA DE PAPEL ============ -->
+<div id="roleChooser" class="screen">
+  <h1>Teleprompter</h1>
+  <p>Escolha o papel deste aparelho. O celular mostra o texto e grava; o computador controla tudo à distância.</p>
+  <button id="choosePhone" class="big">Sou o celular</button>
+  <button id="choosePc" class="big">Sou o computador</button>
+  <p id="recommend" class="rec"></p>
+</div>
+
+<!-- ============ VISÃO DO CELULAR ============ -->
+<div id="phoneView" class="screen hidden">
+  <div id="reader"><div id="text"></div></div>
+  <div id="guideBand"></div>
+  <div id="guideHint">Leia a linha dentro da faixa, olhando para a câmera</div>
+  <button id="showSettingsBtn" class="hidden">Ajustes</button>
+
+  <div id="preview" class="hidden">
+    <video id="camVideo" autoplay muted playsinline></video>
+    <div id="recBadge" class="hidden"><span class="dot"></span>REC <span id="recTimer">00:00</span></div>
+    <div id="previewTag">arraste</div>
+  </div>
+
+  <div id="reviewSheet" class="hidden">
+    <video id="reviewVideo" controls playsinline></video>
+    <div class="row" style="justify-content:center">
+      <button id="downloadBtn" class="primary">Baixar</button>
+      <button id="recordAgainBtn">Gravar de novo</button>
+      <button id="discardBtn" class="danger">Descartar vídeo</button>
+    </div>
+  </div>
+
+  <div id="settingsSheet" class="hidden">
+    <h2>Ajustes</h2>
+    <label for="speedRange">Velocidade da rolagem: <span class="rangeVal" id="speedVal"></span></label>
+    <input type="range" id="speedRange" min="10" max="120" step="5">
+    <label for="fontRange">Tamanho da letra: <span class="rangeVal" id="fontVal"></span></label>
+    <input type="range" id="fontRange" min="28" max="110" step="2">
+    <div class="switchRow">
+      <label style="margin:0">Espelhar texto</label>
+      <input type="checkbox" id="mirrorCheck">
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button id="fullscreenBtn" class="ghost">Tela cheia</button>
+      <button id="cameraToggleBtn" class="ghost">Ligar câmera</button>
+      <button id="cameraSwitchBtn" class="ghost">Trocar câmera</button>
+    </div>
+    <h2 style="margin-top:26px">Texto do teleprompter</h2>
+    <p class="hint">O texto pode ser qualquer roteiro — não só o do Dia 1. Para colar um texto copiado no celular: toque em "Colar texto", depois toque e segure no campo e toque em <b>Colar</b>. O texto é aplicado sozinho assim que você cola.</p>
+    <div class="row">
+      <button id="pasteBtn">Colar texto</button>
+      <button id="openFileBtn" class="ghost">Abrir .txt / .srt</button>
+      <input type="file" id="fileInput" accept=".txt,.srt,.md" class="hidden">
+    </div>
+    <textarea id="editor" placeholder="Toque e segure aqui e toque em Colar…"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button id="applyTextBtn" class="primary">Aplicar texto</button>
+      <button id="resetTextBtn" class="ghost">Voltar ao texto do Dia 1</button>
+    </div>
+    <div class="closeRow">
+      <button id="closeSettingsBtn">Fechar</button>
+      <button id="switchRolePhone" class="ghost">Trocar o papel deste aparelho</button>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+</div>
+
+<!-- ============ PAINEL DO COMPUTADOR ============ -->
+<div id="pcView" class="screen hidden">
+  <h1>Controle remoto do celular</h1>
+  <p class="sub">Os comandos abaixo vão para o celular pela rede. Deixe o celular com esta página aberta no papel "Sou o celular".</p>
+
+  <h2>Leitura</h2>
+  <div class="grid">
+    <button id="cmdStart" class="primary">Começar</button>
+    <button id="cmdPause">Pausar</button>
+    <button id="cmdRestart">Recomeçar</button>
+  </div>
+
+  <h2>Câmera e gravação</h2>
+  <div class="grid">
+    <button id="cmdCamOn">Ligar câmera</button>
+    <button id="cmdCamOff">Desligar câmera</button>
+    <button id="cmdRecStart" class="primary">Iniciar gravação</button>
+    <button id="cmdRecStop">Parar gravação</button>
+  </div>
+  <p class="note">Um clique só: "Iniciar gravação" também inicia a rolagem do teleprompter no celular. "Parar gravação" pausa a rolagem junto.</p>
+
+  <div class="card">
+    <h2 style="margin-top:0">Ajustes da leitura</h2>
+    <label for="pcSpeed">Velocidade da rolagem: <span class="rangeVal" id="pcSpeedVal"></span></label>
+    <input type="range" id="pcSpeed" min="10" max="120" step="5">
+    <label for="pcFont">Tamanho da letra: <span class="rangeVal" id="pcFontVal"></span></label>
+    <input type="range" id="pcFont" min="28" max="110" step="2">
+    <div class="switchRow">
+      <label style="margin:0">Espelhar texto</label>
+      <input type="checkbox" id="pcMirror">
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button id="sendSettingsBtn" class="primary">Enviar ajustes para o celular</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Texto do teleprompter</h2>
+    <textarea id="pcScript" style="min-height:220px"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button id="sendScriptBtn" class="primary">Enviar texto para o celular</button>
+      <button id="reloadScriptBtn" class="ghost">Recarregar texto atual</button>
+    </div>
+  </div>
+
+  <p id="pcStatus">Pronto.</p>
+  <button id="switchRolePc" class="ghost" style="margin-top:10px">Trocar o papel deste aparelho</button>
+</div>
+<script>
+'use strict';
+
+// ---------- Estado local ----------
+const DEFAULT_SCRIPT = `Seu sistema está lento e a primeira ideia é comprar uma máquina nova? Calma.
+
+Quando alguém chega ao médico com febre, ele não opera: pede um exame. No banco de dados é igual.
+
+Existe um relatório, o AWR, que funciona como um exame de sangue: mostra onde o banco perde tempo. Esperando o disco? Esperando outra tarefa? Ou uma conta refeita sem necessidade?
+
+Em poucas horas eu sei onde está o problema.
+
+E em muitos casos, não é a máquina. Comprar hardware é gastar dinheiro sem resolver nada.
+
+Se o seu sistema está lento, me manda no DM a palavra DIAGNÓSTICO.`;
+
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+
+let role = store.get('tp-role', null);           // 'phone' | 'pc' | null
+let speed = store.get('tp-speed', 40);           // px/s
+let fontSize = store.get('tp-font', 48);         // px
+let mirror = store.get('tp-mirror', false);
+let scriptText = store.get('tp-script', DEFAULT_SCRIPT);
+let facingMode = 'user';                          // 'user' (frontal) | 'environment' (traseira)
+let scrolling = false;
+let lastId = 0;
+let pollTimer = null;
+
+// ---------- Utilidades ----------
+function toast(msg, ms = 2500) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.add('hidden'), ms);
+}
+
+async function api(path, opts) {
+  const res = await fetch(path, opts);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+function fmtTime(s) {
+  const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+  return String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+}
+
+// ---------- Papel (celular x computador) ----------
+function showRole(which) {
+  role = which;
+  store.set('tp-role', which);
+  $('roleChooser').classList.add('hidden');
+  $('phoneView').classList.toggle('hidden', which !== 'phone');
+  $('pcView').classList.toggle('hidden', which !== 'pc');
+  if (which === 'phone') startPhone();
+  else startPc();
+}
+
+function switchRole() {
+  stopPhone();
+  role = null;
+  store.set('tp-role', null);
+  $('phoneView').classList.add('hidden');
+  $('pcView').classList.add('hidden');
+  $('roleChooser').classList.remove('hidden');
+}
+
+$('choosePhone').addEventListener('click', () => showRole('phone'));
+$('choosePc').addEventListener('click', () => showRole('pc'));
+$('switchRolePhone').addEventListener('click', switchRole);
+$('switchRolePc').addEventListener('click', switchRole);
+
+// Recomendação automática: tela de toque -> celular; tela grande -> computador.
+const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+$('recommend').textContent = isTouch
+  ? 'Recomendado para este aparelho: Sou o celular.'
+  : 'Recomendado para este aparelho: Sou o computador.';
+
+// ---------- Rolagem do texto ----------
+const reader = $('reader');
+const textEl = $('text');
+
+function renderText() {
+  textEl.textContent = scriptText;
+  textEl.style.fontSize = fontSize + 'px';
+  textEl.classList.toggle('mirrored', mirror);
+}
+
+function maxScroll() {
+  // A rolagem termina com as últimas linhas ainda perto do topo (12% da altura).
+  return Math.max(0, textEl.scrollHeight - reader.clientHeight * 0.12);
+}
+
+let rafId = null, lastTs = 0;
+function tick(ts) {
+  if (!scrolling) return;
+  if (lastTs) {
+    const dt = (ts - lastTs) / 1000;
+    reader.scrollTop = Math.min(maxScroll(), reader.scrollTop + speed * dt);
+    if (reader.scrollTop >= maxScroll()) { pauseScroll(); return; }
+  }
+  lastTs = ts;
+  rafId = requestAnimationFrame(tick);
+}
+function startScroll() {
+  if (scrolling) return;
+  if (reader.scrollTop >= maxScroll()) reader.scrollTop = 0;
+  scrolling = true;
+  lastTs = 0;
+  $('guideHint').classList.add('hidden');
+  cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(tick);
+}
+function pauseScroll() {
+  scrolling = false;
+  cancelAnimationFrame(rafId);
+  if (!recording) $('guideHint').classList.remove('hidden');
+}
+function restartScroll() {
+  reader.scrollTop = 0;
+  startScroll();
+}
+
+// ---------- Câmera e gravação (celular) ----------
+let stream = null;
+let recorder = null;
+let chunks = [];
+let recording = false;
+let recStart = 0;
+let recTimerId = null;
+let reviewUrl = null;
+
+async function startCamera() {
+  try {
+    if (stream) return;
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode }, audio: true,
+    });
+    $('camVideo').srcObject = stream;
+    $('preview').classList.remove('hidden');
+    $('cameraToggleBtn').textContent = 'Desligar câmera';
+  } catch (e) {
+    toast('Não consegui ligar a câmera: ' + (e.name || e.message));
+  }
+}
+function stopCamera() {
+  if (recording) stopRecording();
+  if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+  $('camVideo').srcObject = null;
+  $('preview').classList.add('hidden');
+  $('cameraToggleBtn').textContent = 'Ligar câmera';
+}
+async function switchCamera() {
+  facingMode = facingMode === 'user' ? 'environment' : 'user';
+  if (stream) { stopCamera(); await startCamera(); }
+  else toast('Câmera ' + (facingMode === 'user' ? 'frontal' : 'traseira') + ' selecionada.');
+}
+
+function pickMime() {
+  const cands = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+  for (const c of cands) {
+    try { if (window.MediaRecorder && MediaRecorder.isTypeSupported(c)) return c; } catch (e) {}
+  }
+  return '';
+}
+
+async function startRecording() {
+  if (recording) return;
+  await startCamera();
+  if (!stream) return; // sem câmera, não há o que gravar
+  try {
+    chunks = [];
+    recorder = new MediaRecorder(stream, pickMime() ? { mimeType: pickMime() } : undefined);
+    recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
+      if (reviewUrl) URL.revokeObjectURL(reviewUrl);
+      reviewUrl = URL.createObjectURL(blob);
+      $('reviewVideo').src = reviewUrl;
+      $('reviewSheet').classList.remove('hidden');
+    };
+    recorder.start(250);
+    recording = true;
+    recStart = Date.now();
+    $('recBadge').classList.remove('hidden');
+    $('recTimer').textContent = '00:00';
+    recTimerId = setInterval(() => {
+      $('recTimer').textContent = fmtTime((Date.now() - recStart) / 1000);
+    }, 500);
+    startScroll(); // UM CLIQUE SÓ: gravar também inicia a rolagem
+  } catch (e) {
+    toast('Não consegui gravar: ' + (e.name || e.message));
+  }
+}
+function stopRecording() {
+  if (!recording) return;
+  recording = false;
+  clearInterval(recTimerId);
+  $('recBadge').classList.add('hidden');
+  try { if (recorder && recorder.state !== 'inactive') recorder.stop(); } catch (e) {}
+  pauseScroll(); // parar a gravação pausa a rolagem junto
+}
+function discardRecording() {
+  chunks = [];
+  if (reviewUrl) { URL.revokeObjectURL(reviewUrl); reviewUrl = null; }
+  $('reviewVideo').removeAttribute('src');
+  $('reviewSheet').classList.add('hidden');
+  toast('Vídeo descartado — nada foi salvo.');
+}
+
+$('downloadBtn').addEventListener('click', () => {
+  if (!reviewUrl) return;
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const ext = (recorder && recorder.mimeType && recorder.mimeType.includes('mp4')) ? 'mp4' : 'webm';
+  const a = document.createElement('a');
+  a.href = reviewUrl;
+  a.download = `teleprompter-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.${ext}`;
+  a.click();
+});
+$('recordAgainBtn').addEventListener('click', () => { discardRecording(); startRecording(); });
+$('discardBtn').addEventListener('click', discardRecording);
+$('cameraToggleBtn').addEventListener('click', () => (stream ? stopCamera() : startCamera()));
+$('cameraSwitchBtn').addEventListener('click', switchCamera);
+
+// ---------- Prévia da câmera arrastável ----------
+// Começa embaixo à direita (CSS). Ao arrastar, fixa onde soltar e lembra a posição.
+const preview = $('preview');
+(function restorePreviewPos() {
+  const pos = store.get('tp-preview-pos', null);
+  if (pos) {
+    preview.style.left = pos.left + 'px';
+    preview.style.top = pos.top + 'px';
+    preview.style.right = 'auto';
+    preview.style.bottom = 'auto';
+  }
+})();
+preview.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  preview.setPointerCapture(e.pointerId);
+  const r = preview.getBoundingClientRect();
+  const dx = e.clientX - r.left, dy = e.clientY - r.top;
+  const move = (ev) => {
+    const parent = preview.parentElement.getBoundingClientRect();
+    let left = ev.clientX - parent.left - dx;
+    let top = ev.clientY - parent.top - dy;
+    left = Math.max(0, Math.min(left, parent.width - r.width));
+    top = Math.max(0, Math.min(top, parent.height - r.height));
+    preview.style.left = left + 'px';
+    preview.style.top = top + 'px';
+    preview.style.right = 'auto';
+    preview.style.bottom = 'auto';
+  };
+  const up = () => {
+    preview.removeEventListener('pointermove', move);
+    preview.removeEventListener('pointerup', up);
+    preview.removeEventListener('pointercancel', up);
+    store.set('tp-preview-pos', {
+      left: parseFloat(preview.style.left || 0),
+      top: parseFloat(preview.style.top || 0),
+    });
+  };
+  preview.addEventListener('pointermove', move);
+  preview.addEventListener('pointerup', up);
+  preview.addEventListener('pointercancel', up);
+});
+
+// ---------- Ajustes do celular ----------
+let settingsTimer = null;
+function openSettings() {
+  $('settingsSheet').classList.remove('hidden');
+  $('editor').value = scriptText;
+  syncSettingsUI();
+}
+function closeSettings() { $('settingsSheet').classList.add('hidden'); }
+
+function syncSettingsUI() {
+  $('speedRange').value = speed;
+  $('speedVal').textContent = speed + ' px/s';
+  $('fontRange').value = fontSize;
+  $('fontVal').textContent = fontSize + ' px';
+  $('mirrorCheck').checked = mirror;
+}
+$('speedRange').addEventListener('input', (e) => {
+  speed = parseInt(e.target.value, 10);
+  $('speedVal').textContent = speed + ' px/s';
+  store.set('tp-speed', speed);
+  syncStateToServer();
+});
+$('fontRange').addEventListener('input', (e) => {
+  fontSize = parseInt(e.target.value, 10);
+  $('fontVal').textContent = fontSize + ' px';
+  store.set('tp-font', fontSize);
+  renderText();
+  syncStateToServer();
+});
+$('mirrorCheck').addEventListener('change', (e) => {
+  mirror = e.target.checked;
+  store.set('tp-mirror', mirror);
+  renderText();
+  syncStateToServer();
+});
+$('fullscreenBtn').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(() => toast('Tela cheia não disponível.'));
+});
+$('closeSettingsBtn').addEventListener('click', closeSettings);
+
+// Botões escondidos no celular: um toque na área de leitura mostra o botão
+// "Ajustes" por alguns segundos (o controle é feito pelo computador).
+reader.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('#preview')) return;
+  const b = $('showSettingsBtn');
+  b.classList.remove('hidden');
+  clearTimeout(settingsTimer);
+  settingsTimer = setTimeout(() => b.classList.add('hidden'), 4000);
+});
+$('showSettingsBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  $('showSettingsBtn').classList.add('hidden');
+  openSettings();
+});
+
+// ---------- Editor de texto / colar / abrir arquivo ----------
+function cleanScriptText(raw) {
+  // Remove marcadores de tempo e numeração de .srt e linhas de tempo [0-3 s].
+  return raw
+    .split(/\r?\n/)
+    .filter((line) => {
+      const t = line.trim();
+      if (/^\d+$/.test(t)) return false; // número da legenda
+      if (/^\d{2}:\d{2}:\d{2}[,.]\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}[,.]\d{3}$/.test(t)) return false;
+      if (/^\[\d+\s*-\s*\d+\s*s\]$/.test(t)) return false; // [0-3 s]
+      return true;
+    })
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+function applyScript(text) {
+  scriptText = text;
+  store.set('tp-script', scriptText);
+  renderText();
+  reader.scrollTop = 0;
+  syncStateToServer();
+}
+$('pasteBtn').addEventListener('click', async () => {
+  // A leitura automática da área de transferência é bloqueada no navegador
+  // do celular: o caminho que funciona é o colar manual.
+  $('editor').focus();
+  toast('Toque e segure no campo e toque em Colar.', 4000);
+  try {
+    const t = await navigator.clipboard.readText();
+    if (t) { $('editor').value = t; applyScript(cleanScriptText(t)); closeSettings(); toast('Texto colado.'); }
+  } catch (e) { /* sem permissão: segue o colar manual */ }
+});
+$('editor').addEventListener('paste', () => {
+  // Aplica sozinho assim que o texto é colado.
+  setTimeout(() => {
+    const v = cleanScriptText($('editor').value);
+    if (v) { applyScript(v); closeSettings(); toast('Texto aplicado.'); }
+  }, 50);
+});
+$('applyTextBtn').addEventListener('click', () => {
+  const v = cleanScriptText($('editor').value);
+  if (v) { applyScript(v); closeSettings(); toast('Texto aplicado.'); }
+});
+$('resetTextBtn').addEventListener('click', () => {
+  applyScript(DEFAULT_SCRIPT);
+  $('editor').value = DEFAULT_SCRIPT;
+  toast('Texto do Dia 1 restaurado.');
+});
+$('openFileBtn').addEventListener('click', () => $('fileInput').click());
+$('fileInput').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const v = cleanScriptText(String(r.result || ''));
+    if (v) { applyScript(v); $('editor').value = v; closeSettings(); toast('Arquivo aplicado.'); }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+});
+
+// ---------- Sincronização de estado com o servidor ----------
+let stateTimer = null;
+function syncStateToServer() {
+  clearTimeout(stateTimer);
+  stateTimer = setTimeout(() => {
+    api('/api/state', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ script: scriptText, speed, fontSize, mirror }),
+    }).catch(() => {});
+  }, 300);
+}
+
+// ---------- Comandos remotos (o celular consulta o servidor a cada 600 ms) ----------
+function applyCommand(cmd) {
+  switch (cmd.type) {
+    case 'start': startScroll(); break;
+    case 'pause': pauseScroll(); break;
+    case 'restart': restartScroll(); break;
+    case 'camera_on': startCamera(); break;
+    case 'camera_off': stopCamera(); break;
+    case 'record_start':
+      if (cmd.speed) { speed = cmd.speed; store.set('tp-speed', speed); }
+      if (cmd.fontSize) { fontSize = cmd.fontSize; store.set('tp-font', fontSize); }
+      if (typeof cmd.mirror === 'boolean') { mirror = cmd.mirror; store.set('tp-mirror', mirror); }
+      renderText();
+      startRecording(); // já inicia a rolagem junto (um clique só)
+      break;
+    case 'record_stop': stopRecording(); break;
+    case 'settings':
+      if (cmd.speed) speed = cmd.speed;
+      if (cmd.fontSize) fontSize = cmd.fontSize;
+      if (typeof cmd.mirror === 'boolean') mirror = cmd.mirror;
+      store.set('tp-speed', speed);
+      store.set('tp-font', fontSize);
+      store.set('tp-mirror', mirror);
+      renderText();
+      syncSettingsUI();
+      break;
+    case 'script':
+      if (cmd.script) { scriptText = cmd.script; store.set('tp-script', scriptText); renderText(); reader.scrollTop = 0; }
+      break;
+  }
+}
+async function pollOnce() {
+  try {
+    const data = await api('/api/poll?lastId=' + lastId);
+    lastId = data.lastId;
+    for (const cmd of data.commands) applyCommand(cmd);
+  } catch (e) { /* sem rede por um instante: tenta de novo no próximo ciclo */ }
+}
+function startPhone() {
+  renderText();
+  syncSettingsUI();
+  // Puxa o estado atual do servidor (texto/ajustes que o computador enviou).
+  api('/api/state').then((s) => {
+    if (s.script) scriptText = s.script;
+    if (s.speed) speed = s.speed;
+    if (s.fontSize) fontSize = s.fontSize;
+    if (typeof s.mirror === 'boolean') mirror = s.mirror;
+    store.set('tp-script', scriptText);
+    renderText();
+    syncSettingsUI();
+  }).catch(() => {});
+  pollOnce();
+  clearInterval(pollTimer);
+  pollTimer = setInterval(pollOnce, 600);
+}
+function stopPhone() {
+  clearInterval(pollTimer);
+  pauseScroll();
+}
+
+// ---------- Painel do computador ----------
+async function sendCommand(type, extra) {
+  try {
+    const payload = { type, ...(extra || {}) };
+    const res = await api('/api/command', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const now = new Date();
+    $('pcStatus').textContent = 'Comando "' + type + '" enviado às ' +
+      String(now.getHours()).padStart(2, '0') + ':' +
+      String(now.getMinutes()).padStart(2, '0') + ':' +
+      String(now.getSeconds()).padStart(2, '0') + ' (id ' + res.id + ').';
+  } catch (e) {
+    $('pcStatus').textContent = 'Falha ao enviar o comando. O servidor está rodando?';
+  }
+}
+function pcSettings() {
+  return {
+    speed: parseInt($('pcSpeed').value, 10),
+    fontSize: parseInt($('pcFont').value, 10),
+    mirror: $('pcMirror').checked,
+  };
+}
+function syncPcUI() {
+  $('pcSpeedVal').textContent = $('pcSpeed').value + ' px/s';
+  $('pcFontVal').textContent = $('pcFont').value + ' px';
+}
+$('cmdStart').addEventListener('click', () => sendCommand('start'));
+$('cmdPause').addEventListener('click', () => sendCommand('pause'));
+$('cmdRestart').addEventListener('click', () => sendCommand('restart'));
+$('cmdCamOn').addEventListener('click', () => sendCommand('camera_on'));
+$('cmdCamOff').addEventListener('click', () => sendCommand('camera_off'));
+$('cmdRecStart').addEventListener('click', () => sendCommand('record_start', pcSettings()));
+$('cmdRecStop').addEventListener('click', () => sendCommand('record_stop'));
+$('sendSettingsBtn').addEventListener('click', async () => {
+  const s = pcSettings();
+  try {
+    await api('/api/state', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(s),
+    });
+  } catch (e) {}
+  sendCommand('settings', s);
+});
+$('sendScriptBtn').addEventListener('click', async () => {
+  const text = cleanScriptText($('pcScript').value);
+  if (!text) { $('pcStatus').textContent = 'O texto está vazio.'; return; }
+  try {
+    await api('/api/state', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ script: text }),
+    });
+  } catch (e) {}
+  sendCommand('script', { script: text });
+});
+$('reloadScriptBtn').addEventListener('click', loadPcState);
+$('pcSpeed').addEventListener('input', syncPcUI);
+$('pcFont').addEventListener('input', syncPcUI);
+
+async function loadPcState() {
+  try {
+    const s = await api('/api/state');
+    $('pcScript').value = s.script || '';
+    $('pcSpeed').value = s.speed || 40;
+    $('pcFont').value = s.fontSize || 48;
+    $('pcMirror').checked = !!s.mirror;
+    syncPcUI();
+  } catch (e) {
+    $('pcStatus').textContent = 'Não consegui falar com o servidor. Confira se ele está rodando.';
+  }
+}
+function startPc() { loadPcState(); syncPcUI(); }
+
+// ---------- Início ----------
+if (role === 'phone') { $('roleChooser').classList.add('hidden'); $('phoneView').classList.remove('hidden'); startPhone(); }
+else if (role === 'pc') { $('roleChooser').classList.add('hidden'); $('pcView').classList.remove('hidden'); startPc(); }
+</script>
+</body>
+</html>

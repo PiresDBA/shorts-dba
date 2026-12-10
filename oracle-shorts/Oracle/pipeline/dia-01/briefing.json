@@ -1,0 +1,13 @@
+{
+  "fonte": "plano",
+  "dia": 1,
+  "semana": "Semana 1 — Lentidão",
+  "titulo": "Sistema lento? Não comece comprando máquina",
+  "oferta": "Diagnóstico de Lentidão (Performance Assessment)",
+  "gancho": "Seu sistema está lento e a primeira ideia é comprar uma máquina nova? Calma.",
+  "roteiro_base": "Seu sistema está lento e a primeira ideia é comprar uma máquina nova? Calma. Quando alguém chega ao médico com febre, ele não opera: pede um exame. No banco de dados é igual. Existe um relatório, chamado AWR, que funciona como um exame de sangue: mostra, em ordem, onde o banco está perdendo tempo. Esperando o disco? Esperando outra tarefa terminar? Ou refazendo uma conta que nunca deveria fazer? Em poucas horas eu sei onde está o problema. E em muitos casos, não é a máquina. Comprar hardware nesse caso é gastar dinheiro sem resolver nada. Se o seu sistema está lento, me manda no DM a palavra DIAGNÓSTICO.",
+  "texto_tela": "SISTEMA LENTO? NÃO COMPRE NADA AINDA",
+  "visual_base": "0–3s: overframe com o título grande + Alexandre no card vertical. 3–15s: animação 3JS do caixa de uma padaria com a fila crescendo e três setas piscando: 'o caixa?', 'a fila?', 'a máquina?'. 15–35s: hyperframe com 3 chips que aparecem um por vez ('Esperando o disco', 'Esperando outra tarefa', 'Conta repetida'); ao fundo, 4s de tela real do relatório AWR (dados fictícios) só como prova. 35–50s: um chip acende e aparece a comparação 'Máquina nova: caro | Diagnóstico: horas'. 50–60s: Alexandre em tela cheia + palavra DIAGNÓSTICO na tela.",
+  "entrega": "Calmo, olhar na lente. Pausa de 1 segundo depois de 'Calma.' Sorriso leve só na última frase.",
+  "cta": "Comente ou mande no DM: DIAGNÓSTICO"
+}

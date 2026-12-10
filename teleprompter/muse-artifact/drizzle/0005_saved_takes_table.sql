@@ -1,0 +1,8 @@
+CREATE TABLE takes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  blob_key TEXT NOT NULL,
+  mime_type TEXT NOT NULL,
+  seconds INTEGER NOT NULL,
+  size_bytes INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
